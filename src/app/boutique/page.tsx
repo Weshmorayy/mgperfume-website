@@ -63,6 +63,7 @@ export default function BoutiquePage() {
       }
       return [...prev, { product, quantity: 1 }];
     });
+    setIsCartOpen(true);
   };
 
   const handleUpdateQuantity = (productId: string, delta: number) => {

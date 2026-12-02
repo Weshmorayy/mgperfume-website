@@ -47,8 +47,8 @@ export function CartDrawer({
   onRemoveItem,
   onClearCart,
 }: CartDrawerProps) {
-  const { shippingZones, saveOrder, social, freeForAllDelivery, contact } = useStore();
-  const { active: promoActive } = usePromo();
+  const { shippingZones, saveOrder, freeForAllDelivery, contact } = useStore();
+  const { active: promoActive, percentLabel, discountPercent } = usePromo();
 
   // Numéro WhatsApp boutique : valeur dynamique éditable en admin (site_settings),
   // repli sur le numéro par défaut de siteConfig si jamais absent.
@@ -248,9 +248,16 @@ export function CartDrawer({
                     <h4 className="font-luxury text-xs font-bold text-[#171513] truncate">
                       {product.name}
                     </h4>
-                    <p className="text-xs font-extrabold text-[#967120]">
-                      {(product.price * quantity).toLocaleString('fr-FR')} FCFA
-                    </p>
+                    <div className="flex items-baseline gap-1.5">
+                      <p className="text-xs font-extrabold text-[#967120]">
+                        {(product.price * quantity).toLocaleString('fr-FR')} FCFA
+                      </p>
+                      {product.originalPrice && product.originalPrice > product.price && (
+                        <p className="text-[10px] text-[#9E968D] line-through">
+                          {(product.originalPrice * quantity).toLocaleString('fr-FR')} FCFA
+                        </p>
+                      )}
+                    </div>
                     <p className="text-[10px] text-[#9E968D]">{product.brand}</p>
                   </div>
 
@@ -385,6 +392,31 @@ export function CartDrawer({
 
               {/* Totals Breakdown */}
               <div className="pt-2 border-t border-[#E8DCC2] space-y-1 text-xs text-[#6B655E]">
+                {(() => {
+                  const originalSubtotal = items.reduce((acc, item) => {
+                    const unitOrig =
+                      item.product.originalPrice && item.product.originalPrice > item.product.price
+                        ? item.product.originalPrice
+                        : promoActive && discountPercent > 0
+                        ? Math.round(item.product.price / (1 - discountPercent / 100))
+                        : item.product.price;
+                    return acc + unitOrig * item.quantity;
+                  }, 0);
+                  const saved = Math.max(0, originalSubtotal - itemsSubtotal);
+                  if (saved <= 0) return null;
+                  return (
+                    <>
+                      <div className="flex justify-between">
+                        <span>Prix normal</span>
+                        <span className="line-through text-[#9E968D]">{originalSubtotal.toLocaleString('fr-FR')} FCFA</span>
+                      </div>
+                      <div className="flex justify-between font-bold text-[#967120]">
+                        <span>Remise ({percentLabel})</span>
+                        <span>-{saved.toLocaleString('fr-FR')} FCFA</span>
+                      </div>
+                    </>
+                  );
+                })()}
                 <div className="flex justify-between">
                   <span>Sous-total parfums</span>
                   <span className="text-[#171513] font-semibold">{itemsSubtotal.toLocaleString('fr-FR')} FCFA</span>
@@ -421,34 +453,6 @@ export function CartDrawer({
                   </span>
                 </button>
               </div>
-
-              {/* Trust Badge & Social Links */}
-              <div className="space-y-2 text-center pt-0.5">
-                <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#9E968D]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Paiements sécurisés & garantie 100% parfums authentiques</span>
-                </div>
-                {social && (social.facebook || social.instagram || social.tiktok) && (
-                  <div className="flex items-center justify-center gap-3 pt-1">
-                    {social.facebook && (
-                      <a href={social.facebook} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-[#967120] hover:text-[#171513]">
-                        Facebook
-                      </a>
-                    )}
-                    {social.instagram && (
-                      <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-[#967120] hover:text-[#171513]">
-                        Instagram
-                      </a>
-                    )}
-                    {social.tiktok && (
-                      <a href={social.tiktok} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-[#967120] hover:text-[#171513]">
-                        TikTok
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-
             </div>
           )}
         </div>

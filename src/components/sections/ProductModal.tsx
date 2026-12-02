@@ -187,7 +187,12 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
               {product.description}
             </p>
 
-            {/* Olfactory Pyramid */}
+            {/* Olfactory Pyramid — affichée uniquement si les 3 niveaux sont renseignés */}
+            {Boolean(
+              product.topNotes?.some(n => n.trim()) &&
+              product.heartNotes?.some(n => n.trim()) &&
+              product.baseNotes?.some(n => n.trim())
+            ) && (
             <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC2] space-y-2.5">
               <div className="text-[11px] font-bold text-[#171513] tracking-wider uppercase flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#C59B3F]" />
@@ -220,6 +225,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                 </div>
               </div>
             </div>
+            )}
 
             {/* Free Delivery Info Row (clean, elegant, not a badge) */}
             {product.freeDelivery && (
