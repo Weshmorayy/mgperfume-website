@@ -17,6 +17,19 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
   const { active: promoActive, config: promoConfig, percentLabel, label: promoLabel, discountPercent } = usePromo();
   const [copied, setCopied] = useState(false);
 
+  // Verrouille le défilement de la page derrière la modale (html + body)
+  useEffect(() => {
+    if (!product || typeof document === 'undefined') return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [product]);
+
   // Suivi individuel du parfum dans Umami (page virtuelle + événement personnalisé)
   useEffect(() => {
     if (!product || typeof window === 'undefined') return;
@@ -80,11 +93,11 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 overscroll-contain"
       onClick={onClose}
     >
       <div 
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl border border-[#E8DCC2] shadow-2xl text-[#171513] flex flex-col"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain bg-white rounded-3xl border border-[#E8DCC2] shadow-2xl text-[#171513] flex flex-col"
         onClick={e => e.stopPropagation()}
       >
         {/* Sticky Header Bar with Share & Close Buttons */}

@@ -60,6 +60,7 @@ import {
   Users,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useStore } from '@/context/StoreContext';
 
 /* ─────────────────────────── les fenêtres de temps ─────────────────────── */
 
@@ -1027,6 +1028,9 @@ export default function StatsPanel() {
         </PanelCard>
       </div>
 
+      {/* Suivi individuel des parfums (vues modales trackées dans Umami) */}
+      <ProductStatsCard rows={report ? report.pages : fallbackPages} />
+
       {report && (
         <>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -1094,5 +1098,48 @@ export default function StatsPanel() {
         </>
       )}
     </div>
+  );
+}
+
+function ProductStatsCard({ rows }: { rows: AudienceRow[] }) {
+  const { products } = useStore();
+
+  const productRows = useMemo(() => {
+    const byId = new Map<string, number>();
+    for (const r of rows) {
+      const match = r.value.match(/\/parfum\/([^/?#]+)/);
+      const queryMatch = r.value.match(/[?&]parfum=([^&#]+)/);
+      const rawId = match?.[1] ?? queryMatch?.[1];
+      if (!rawId) continue;
+      const id = decodeURIComponent(rawId);
+      byId.set(id, (byId.get(id) ?? 0) + r.count);
+    }
+    return Array.from(byId.entries())
+      .map(([id, count]) => {
+        const p = products.find(item => item.id === id);
+        return {
+          value: p ? `${p.name}${p.brand ? ` (${p.brand})` : ''}` : id,
+          count,
+        };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 12);
+  }, [rows, products]);
+
+  const totalViews = productRows.reduce((s, r) => s + r.count, 0);
+
+  return (
+    <PanelCard
+      title="Parfums les plus consultés"
+      action={<Eye size={15} className="text-[#C59B3F]" aria-hidden="true" />}
+    >
+      <div className="p-5">
+        <RankedList
+          rows={productRows}
+          total={totalViews}
+          empty="Aucune consultation individuelle de parfum enregistrée sur la période"
+        />
+      </div>
+    </PanelCard>
   );
 }

@@ -12,19 +12,19 @@ interface PromoBannerProps {
 }
 
 export function PromoBanner({ variant = 'photo', href = '/boutique' }: PromoBannerProps) {
-  const { active, countdown, percentLabel, label } = usePromo();
+  const { showBanners, active, countdown, percentLabel, label, config } = usePromo();
 
-  if (!active) return null;
+  if (!showBanners) return null;
 
   const desktopSrc =
     variant === 'editorial'
-      ? '/images/promos/decembre-15-editorial-desktop.png'
-      : '/images/promos/decembre-15-desktop.png';
+      ? config.bannerDesktopCatalog
+      : config.bannerDesktopHome;
 
   const mobileSrc =
     variant === 'editorial'
-      ? '/images/promos/decembre-15-editorial-mobile.png'
-      : '/images/promos/decembre-15-mobile.png';
+      ? config.bannerMobileCatalog
+      : config.bannerMobileHome;
 
   return (
     <section
@@ -67,7 +67,7 @@ export function PromoBanner({ variant = 'photo', href = '/boutique' }: PromoBann
               {percentLabel} automatique
             </span>
             <span className="font-semibold text-[#171513]">
-              {label} · sur toutes nos fragrances{countdown ? ` · ${countdown}` : ''}
+              {label} · sur toutes nos fragrances{active && countdown ? ` · ${countdown}` : ''}
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[#967120] group-hover:text-[#171513] transition-colors">
