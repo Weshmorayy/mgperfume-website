@@ -1,10 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { X, Plus, Sparkles, Droplet, Heart, Wind, ShieldCheck } from 'lucide-react';
+import { X, Plus, Sparkles, Droplet, Heart, Wind, ShieldCheck, Share2, Check } from 'lucide-react';
 import { PerfumeProduct } from '@/types';
-import { getDiscountedPrice, getPromoSavings, PROMO_PERCENT_LABEL } from '@/lib/promo';
+import { getDiscountedPrice, getPromoSavings, isDuplicatePromoBadge } from '@/lib/promo';
 import { usePromo } from '@/lib/usePromo';
 
 interface ProductModalProps {
@@ -14,12 +14,69 @@ interface ProductModalProps {
 }
 
 export function ProductModal({ product, onClose, onAddToCart }: ProductModalProps) {
-  const { active: promoActive } = usePromo();
+  const { active: promoActive, config: promoConfig, percentLabel, label: promoLabel, discountPercent } = usePromo();
+  const [copied, setCopied] = useState(false);
+
+  // Suivi individuel du parfum dans Umami (page virtuelle + événement personnalisé)
+  useEffect(() => {
+    if (!product || typeof window === 'undefined') return;
+    const umami = (window as unknown as {
+      umami?: {
+        track: (
+          eventOrFn: string | ((props: Record<string, unknown>) => Record<string, unknown>),
+          data?: Record<string, unknown>,
+        ) => void;
+      };
+    }).umami;
+    if (!umami?.track) return;
+    try {
+      umami.track((props) => ({
+        ...props,
+        url: `/parfum/${encodeURIComponent(product.id)}`,
+        title: `${product.name} — ${product.brand || 'MG Perfume'}`,
+      }));
+      umami.track('product_view', {
+        id: product.id,
+        name: product.name,
+        brand: product.brand || 'MG Perfume',
+      });
+    } catch {
+      /* ne jamais bloquer la modale si Umami est indisponible */
+    }
+  }, [product?.id]);
+
   if (!product) return null;
 
-  const effectivePrice = promoActive ? getDiscountedPrice(product.price) : product.price;
+  const effectivePrice = promoActive ? getDiscountedPrice(product.price, new Date(), promoConfig) : product.price;
   const originalPrice = promoActive ? (product.originalPrice ?? product.price) : product.originalPrice;
-  const savings = promoActive ? getPromoSavings(product.price) : 0;
+  const savings = promoActive ? getPromoSavings(product.price, new Date(), promoConfig) : 0;
+  const showProductBadge = Boolean(product.badge && !(promoActive && isDuplicatePromoBadge(product.badge, discountPercent)));
+
+  const handleShare = async () => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('parfum', product.id);
+    const shareUrl = url.toString();
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${product.name} — MG Perfume`,
+          text: `${product.name} (${effectivePrice.toLocaleString('fr-FR')} FCFA)`,
+          url: shareUrl,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {}
+    }
+  };
 
   return (
     <div 
@@ -30,18 +87,29 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl border border-[#E8DCC2] shadow-2xl text-[#171513] flex flex-col"
         onClick={e => e.stopPropagation()}
       >
-        {/* Sticky Header Bar with Close Button (never overlaps content or gets lost during scroll) */}
-        <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-6 py-3.5 border-b border-[#E8DCC2] flex items-center justify-between">
-          <div className="text-xs font-bold text-[#967120] uppercase tracking-wider">
+        {/* Sticky Header Bar with Share & Close Buttons */}
+        <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-6 py-3.5 border-b border-[#E8DCC2] flex items-center justify-between gap-3">
+          <div className="text-xs font-bold text-[#967120] uppercase tracking-wider truncate">
             {product.brand} • {product.categoryLabel}
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-full bg-[#FAF8F5] text-[#171513] hover:bg-[#171513] hover:text-white border border-[#E8DCC2] transition-colors flex items-center justify-center shadow-xs"
-            aria-label="Fermer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              onClick={handleShare}
+              className="px-3 py-1.5 rounded-full bg-[#FAF8F5] text-[#171513] hover:border-[#C59B3F] border border-[#E8DCC2] transition-colors flex items-center gap-1.5 text-[11px] font-semibold"
+              aria-label="Partager ce parfum"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-[#967120]" />}
+              <span>{copied ? 'Lien copié' : 'Partager'}</span>
+            </button>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-full bg-[#FAF8F5] text-[#171513] hover:bg-[#171513] hover:text-white border border-[#E8DCC2] transition-colors flex items-center justify-center shadow-xs"
+              aria-label="Fermer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
@@ -56,14 +124,14 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                   className="object-contain"
                 />
               </div>
-              {(promoActive || product.badge) && (
+              {(promoActive || showProductBadge) && (
                 <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                   {promoActive && (
                     <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-widest bg-[#171513] text-[#F3E5AB] border border-[#C59B3F]/40 uppercase">
-                      {PROMO_PERCENT_LABEL} · Offre de décembre
+                      {percentLabel} · {promoLabel}
                     </span>
                   )}
-                  {product.badge && (
+                  {showProductBadge && (
                     <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-widest bg-[#FBF4E2] text-[#967120] border border-[#E8DCC2] uppercase">
                       {product.badge}
                     </span>

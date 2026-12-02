@@ -7,7 +7,7 @@ import { Sparkles, ShieldCheck, Truck, ArrowRight } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { useStore } from '@/context/StoreContext';
 import { PerfumeProduct } from '@/types';
-import { getDiscountedPrice, PROMO_PERCENT_LABEL } from '@/lib/promo';
+import { getDiscountedPrice } from '@/lib/promo';
 import { usePromo } from '@/lib/usePromo';
 
 interface HeroProps {
@@ -17,8 +17,8 @@ interface HeroProps {
 
 export function Hero({ onExploreClick, onSelectProduct }: HeroProps) {
   const { heroProduct, contact } = useStore();
-  const { active: promoActive } = usePromo();
-  const effectiveHeroPrice = promoActive ? getDiscountedPrice(heroProduct.price) : heroProduct.price;
+  const { active: promoActive, config: promoConfig, percentLabel } = usePromo();
+  const effectiveHeroPrice = promoActive ? getDiscountedPrice(heroProduct.price, new Date(), promoConfig) : heroProduct.price;
   const originalHeroPrice = promoActive
     ? (heroProduct.originalPrice ?? heroProduct.price)
     : heroProduct.originalPrice;
@@ -122,7 +122,7 @@ export function Hero({ onExploreClick, onSelectProduct }: HeroProps) {
                 )}
                 {promoActive && (
                   <span className="px-2 py-0.5 rounded-full bg-[#171513] text-[#F3E5AB] text-[10px] font-bold">
-                    {PROMO_PERCENT_LABEL}
+                    {percentLabel}
                   </span>
                 )}
               </div>

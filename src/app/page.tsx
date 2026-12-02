@@ -16,10 +16,34 @@ import { ArrowRight, Sparkles, Award } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 
 export default function HomePage() {
-  const { selectionDuMoment } = useStore();
+  const { selectionDuMoment, products } = useStore();
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<PerfumeProduct | null>(null);
+
+  // Ouvrir la fiche modale si ?parfum=<id> est présent dans l'URL (lien partageable)
+  useEffect(() => {
+    if (typeof window === 'undefined' || products.length === 0) return;
+    const param = new URLSearchParams(window.location.search).get('parfum');
+    if (param) {
+      const found = products.find(p => p.id === param);
+      if (found) setSelectedProduct(found);
+    }
+  }, [products]);
+
+  const handleSelectProduct = (product: PerfumeProduct | null) => {
+    setSelectedProduct(product);
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (product) {
+        url.searchParams.set('parfum', product.id);
+      } else {
+        url.searchParams.delete('parfum');
+      }
+      window.history.replaceState(null, '', url.toString());
+    } catch {}
+  };
 
   // Load cart from localStorage
   useEffect(() => {
@@ -72,7 +96,7 @@ export default function HomePage() {
       />
 
       <main className="flex-grow">
-        <Hero onSelectProduct={p => setSelectedProduct(p)} />
+        <Hero onSelectProduct={handleSelectProduct} />
 
         {/* Offre de décembre (-15% du 2 au 15 décembre, auto-expirante) */}
         <PromoBanner variant="photo" />
@@ -105,7 +129,7 @@ export default function HomePage() {
           <Catalog
             products={selectionDuMoment}
             onAddToCart={handleAddToCart}
-            onSelectProduct={p => setSelectedProduct(p)}
+            onSelectProduct={handleSelectProduct}
             showFilters={false}
           />
         </section>
@@ -152,7 +176,7 @@ export default function HomePage() {
       {/* Product Modal */}
       <ProductModal
         product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => handleSelectProduct(null)}
         onAddToCart={handleAddToCart}
       />
     </div>

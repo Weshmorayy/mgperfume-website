@@ -7,7 +7,7 @@ import { PerfumeProduct, ScentFamily } from '@/types';
 import { siteConfig } from '@/config/site';
 import { useStore } from '@/context/StoreContext';
 import { sortNewestFirst } from '@/lib/productSort';
-import { getDiscountedPrice, PROMO_PERCENT_LABEL } from '@/lib/promo';
+import { getDiscountedPrice, isDuplicatePromoBadge } from '@/lib/promo';
 import { usePromo } from '@/lib/usePromo';
 import {
   availableFamilies,
@@ -33,7 +33,7 @@ export function Catalog({
   itemsPerPage = 12,
 }: CatalogProps) {
   const { products: storeProducts } = useStore();
-  const { active: promoActive } = usePromo();
+  const { active: promoActive, config: promoConfig, percentLabel, discountPercent } = usePromo();
   const rawProducts = overrideProducts || storeProducts;
 
   const [selectedFamily, setSelectedFamily] = useState<ScentFamily>('all');
@@ -136,7 +136,7 @@ export function Catalog({
     const pricedProduct = promoActive
       ? {
           ...product,
-          price: getDiscountedPrice(product.price),
+          price: getDiscountedPrice(product.price, new Date(), promoConfig),
           originalPrice: product.originalPrice ?? product.price,
         }
       : product;
@@ -289,18 +289,18 @@ export function Catalog({
                       )}
                       {promoActive && product.price > 0 && (
                         <span className="px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-[#171513] text-[#F3E5AB] border border-[#C59B3F]/40">
-                          {PROMO_PERCENT_LABEL}
+                          {percentLabel}
                         </span>
                       )}
-                      {product.badge ? (
+                      {product.badge && !(promoActive && isDuplicatePromoBadge(product.badge, discountPercent)) ? (
                         <span className="px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-[#FBF4E2] text-[#967120] border border-[#E8DCC2]">
                           {product.badge}
                         </span>
-                      ) : (
+                      ) : !promoActive ? (
                         <span className="font-semibold uppercase text-[#9E968D]">
                           {product.categoryLabel}
                         </span>
-                      )}
+                      ) : null}
                     </div>
                     <span className="text-[#9E968D] font-mono">{product.volume}</span>
                   </div>
@@ -359,7 +359,7 @@ export function Catalog({
                 <div className="mt-4 pt-3 border-t border-[#E8DCC2] flex items-center justify-between gap-3">
                   <div>
                     <div className="text-base font-extrabold text-[#171513]">
-                      {(promoActive ? getDiscountedPrice(product.price) : product.price).toLocaleString('fr-FR')}{' '}
+                      {(promoActive ? getDiscountedPrice(product.price, new Date(), promoConfig) : product.price).toLocaleString('fr-FR')}{' '}
                       <span className="text-xs text-[#967120] font-bold">FCFA</span>
                     </div>
                     {(promoActive || product.originalPrice) && (

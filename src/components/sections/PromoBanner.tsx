@@ -12,7 +12,7 @@ interface PromoBannerProps {
 }
 
 export function PromoBanner({ variant = 'photo', href = '/boutique' }: PromoBannerProps) {
-  const { active, countdown } = usePromo();
+  const { active, countdown, percentLabel, label } = usePromo();
 
   if (!active) return null;
 
@@ -64,10 +64,10 @@ export function PromoBanner({ variant = 'photo', href = '/boutique' }: PromoBann
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-[#171513] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F3E5AB]">
               <Sparkles className="w-3 h-3 text-[#C59B3F]" />
-              -15% automatique
+              {percentLabel} automatique
             </span>
             <span className="font-semibold text-[#171513]">
-              Sur toutes nos fragrances{countdown ? ` · ${countdown}` : ''}
+              {label} · sur toutes nos fragrances{countdown ? ` · ${countdown}` : ''}
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[#967120] group-hover:text-[#171513] transition-colors">

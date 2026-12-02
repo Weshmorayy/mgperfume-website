@@ -71,6 +71,7 @@ import { siteConfig } from '@/config/site';
 import { PerfumeProduct, EditorialBanner, ShippingZone, FAQItem, ScentFamily, SiteBackup, Order, OrderItem, OrderStatus, PaymentStatus } from '@/types';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useStore } from '@/context/StoreContext';
+import { isPromoActive, type PromoConfig } from '@/lib/promo';
 import { isTestOrder } from '@/lib/testOrder';
 import { compareNewestFirst } from '@/lib/productSort';
 import { availableFamilies, brandFacets, matchesSearchQuery } from '@/lib/productSearch';
@@ -88,6 +89,7 @@ export default function AdminDashboardPage() {
     selectionDuMoment,
     orders,
     freeForAllDelivery,
+    promoConfig,
     saveProduct,
     deleteProduct,
     setHeroProduct,
@@ -97,6 +99,7 @@ export default function AdminDashboardPage() {
     deleteOrder,
     updateSettings,
     saveDeliverySettings,
+    savePromoConfig,
     refreshStore,
   } = useStore();
 
@@ -218,7 +221,13 @@ export default function AdminDashboardPage() {
   const [isSavingProductModal, setIsSavingProductModal] = useState(false);
 
   // Promotions & Badges Studio Advanced State
-  const [promoSubTab, setPromoSubTab] = useState<'featured' | 'discounts' | 'badges'>('featured');
+  const [promoSubTab, setPromoSubTab] = useState<'featured' | 'discounts' | 'badges' | 'campaigns'>('featured');
+  const [promoDraft, setPromoDraft] = useState<PromoConfig>(promoConfig);
+  const [isSavingCampaign, setIsSavingCampaign] = useState(false);
+
+  useEffect(() => {
+    setPromoDraft(promoConfig);
+  }, [promoConfig]);
   const [promoSearch, setPromoSearch] = useState<string>('');
   const [heroSearch, setHeroSearch] = useState<string>('');
   const [selectedPromoProductIds, setSelectedPromoProductIds] = useState<string[]>([]);
@@ -2031,11 +2040,12 @@ END $guard$;
                   </div>
                   <div className="text-xl sm:text-2xl font-extrabold text-[#967120]">
                     {orders
+                      .filter(o => o.order_status !== 'cancelled')
                       .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0)
                       .toLocaleString('fr-FR')}{' '}
                     <span className="text-xs font-bold text-[#171513]">FCFA</span>
                   </div>
-                  <p className="text-[10px] text-[#6B655E]">Valeur totale cumulée</p>
+                  <p className="text-[10px] text-[#6B655E]">Hors commandes annulées</p>
                 </div>
 
                 <div className={`p-4 sm:p-5 rounded-2xl border ${cardBgClass} space-y-1`}>
@@ -3199,6 +3209,18 @@ END $guard$;
                     <Tag className="w-4 h-4 text-[#C59B3F]" />
                     <span>Bibliothèque de Badges</span>
                   </button>
+
+                  <button
+                    onClick={() => setPromoSubTab('campaigns')}
+                    className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 ${
+                      promoSubTab === 'campaigns'
+                        ? 'bg-[#171513] text-white shadow-xs'
+                        : 'bg-[#FAF8F5] border border-[#E8DCC2] text-[#171513] hover:border-[#C59B3F]'
+                    }`}
+                  >
+                    <Clock className="w-4 h-4 text-[#C59B3F]" />
+                    <span>Campagne Globale (Auto-Expirante)</span>
+                  </button>
                 </div>
               </div>
 
@@ -3836,6 +3858,134 @@ END $guard$;
                 </div>
               </div>
             )}
+
+              {/* ------------------------------------------------------------- */}
+              {/* SUBTAB 4: CAMPAGNE GLOBALE AUTO-EXPIRANTE                     */}
+              {/* ------------------------------------------------------------- */}
+              {promoSubTab === 'campaigns' && (
+                <div className={`rounded-3xl p-6 border space-y-6 ${cardBgClass}`}>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E8DCC2]/60">
+                    <div>
+                      <h3 className="font-luxury text-lg font-bold flex items-center gap-2">
+                        <Clock className="w-5 h-5 text-[#C59B3F]" />
+                        Campagne Promotionnelle Globale (Auto-Expirante)
+                      </h3>
+                      <p className="text-xs opacity-75 mt-0.5">
+                        Pilotez la remise globale, le ruban d’annonce, la bannière et la date d’expiration automatique sans toucher au code.
+                      </p>
+                    </div>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                      isPromoActive(new Date(), promoDraft)
+                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                        : 'bg-[#FAF8F5] text-[#6B655E] border border-[#E8DCC2]'
+                    }`}>
+                      {isPromoActive(new Date(), promoDraft)
+                        ? 'Active en ce moment'
+                        : promoDraft.enabled
+                        ? 'Hors période programmée'
+                        : 'Désactivée'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC2]">
+                    <div>
+                      <p className="text-sm font-bold text-[#171513]">Activer la campagne globale</p>
+                      <p className="text-xs text-[#6B655E]">Applique automatiquement la remise sur tous les parfums et affiche les bannières entre les deux dates.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPromoDraft(prev => ({ ...prev, enabled: !prev.enabled }))}
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+                        promoDraft.enabled
+                          ? 'bg-[#171513] text-[#F3E5AB]'
+                          : 'bg-white border border-[#E8DCC2] text-[#6B655E]'
+                      }`}
+                    >
+                      {promoDraft.enabled ? 'Activée' : 'Désactivée'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider opacity-80">Nom de la campagne</label>
+                      <input
+                        type="text"
+                        value={promoDraft.label}
+                        onChange={e => setPromoDraft(prev => ({ ...prev, label: e.target.value }))}
+                        placeholder="Offre de Décembre"
+                        className="w-full text-sm p-3 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC2] text-[#171513] focus:outline-none focus:border-[#C59B3F]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider opacity-80">Remise (%)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={90}
+                        value={promoDraft.discountPercent}
+                        onChange={e => setPromoDraft(prev => ({ ...prev, discountPercent: Math.max(0, Math.min(90, Number(e.target.value) || 0)) }))}
+                        className="w-full text-sm p-3 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC2] text-[#171513] focus:outline-none focus:border-[#C59B3F]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider opacity-80">Début (ISO UTC)</label>
+                      <input
+                        type="text"
+                        value={promoDraft.startsAt}
+                        onChange={e => setPromoDraft(prev => ({ ...prev, startsAt: e.target.value }))}
+                        placeholder="2026-12-02T00:00:00Z"
+                        className="w-full text-sm p-3 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC2] text-[#171513] font-mono focus:outline-none focus:border-[#C59B3F]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider opacity-80">Fin / Expiration auto (ISO UTC)</label>
+                      <input
+                        type="text"
+                        value={promoDraft.endsAt}
+                        onChange={e => setPromoDraft(prev => ({ ...prev, endsAt: e.target.value }))}
+                        placeholder="2026-12-15T23:59:59Z"
+                        className="w-full text-sm p-3 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC2] text-[#171513] font-mono focus:outline-none focus:border-[#C59B3F]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2 space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider opacity-80">Texte du ruban en haut du site</label>
+                      <input
+                        type="text"
+                        value={promoDraft.ribbonText ?? ''}
+                        onChange={e => setPromoDraft(prev => ({ ...prev, ribbonText: e.target.value }))}
+                        placeholder="Offre de Décembre : -15% sur toutes nos fragrances jusqu’au 15 décembre • Livraison Express Dakar (2h-4h)"
+                        className="w-full text-sm p-3 rounded-2xl bg-[#FAF8F5] border border-[#E8DCC2] text-[#171513] focus:outline-none focus:border-[#C59B3F]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="button"
+                      disabled={isSavingCampaign}
+                      onClick={async () => {
+                        setIsSavingCampaign(true);
+                        const res = await savePromoConfig(promoDraft);
+                        setIsSavingCampaign(false);
+                        if (res.success) {
+                          setSaveMessage('Campagne promotionnelle enregistrée !');
+                          setTimeout(() => setSaveMessage(null), 3500);
+                        } else {
+                          alert(res.error || 'Erreur lors de la sauvegarde.');
+                        }
+                      }}
+                      className="px-6 py-3 rounded-full bg-[#171513] hover:bg-[#C59B3F] text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 disabled:opacity-50"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{isSavingCampaign ? 'Enregistrement...' : 'Enregistrer la campagne'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
             </div>
           )}

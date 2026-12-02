@@ -8,11 +8,37 @@ import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ProductModal } from '@/components/sections/ProductModal';
 import { CartDrawer } from '@/components/sections/CartDrawer';
 import { PerfumeProduct, CartItem } from '@/types';
+import { useStore } from '@/context/StoreContext';
 
 export default function BoutiquePage() {
+  const { products } = useStore();
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<PerfumeProduct | null>(null);
+
+  // Ouvrir la fiche modale si ?parfum=<id> est présent dans l'URL (lien partageable)
+  useEffect(() => {
+    if (typeof window === 'undefined' || products.length === 0) return;
+    const param = new URLSearchParams(window.location.search).get('parfum');
+    if (param) {
+      const found = products.find(p => p.id === param);
+      if (found) setSelectedProduct(found);
+    }
+  }, [products]);
+
+  const handleSelectProduct = (product: PerfumeProduct | null) => {
+    setSelectedProduct(product);
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (product) {
+        url.searchParams.set('parfum', product.id);
+      } else {
+        url.searchParams.delete('parfum');
+      }
+      window.history.replaceState(null, '', url.toString());
+    } catch {}
+  };
 
   useEffect(() => {
     try {
@@ -78,7 +104,7 @@ export default function BoutiquePage() {
 
         <Catalog
           onAddToCart={handleAddToCart}
-          onSelectProduct={product => setSelectedProduct(product)}
+          onSelectProduct={handleSelectProduct}
           showFilters={true}
         />
       </main>
@@ -96,7 +122,7 @@ export default function BoutiquePage() {
 
       <ProductModal
         product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => handleSelectProduct(null)}
         onAddToCart={handleAddToCart}
       />
     </div>

@@ -16,7 +16,7 @@ interface HeaderProps {
 export function Header({ cartCount, onOpenCart }: HeaderProps) {
   const pathname = usePathname();
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
-  const { active: promoActive } = usePromo();
+  const { active: promoActive, ribbonText } = usePromo();
 
   // Lock body scroll when drawer is open
   useEffect(() => {
@@ -46,7 +46,7 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
           <Sparkles className="w-3 h-3 text-[#C59B3F] flex-shrink-0 animate-pulse" />
           <span className="font-medium tracking-wide truncate">
             {promoActive
-              ? 'Offre de Décembre : -15% sur toutes nos fragrances jusqu’au 15 décembre • Livraison Express Dakar (2h-4h)'
+              ? ribbonText
               : 'Livraison Express Dakar (2h-4h) • 100% Parfums Originaux & Certifiés'}
           </span>
         </div>

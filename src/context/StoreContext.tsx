@@ -5,6 +5,7 @@ import { PerfumeProduct, EditorialBanner, ShippingZone, FAQItem, SiteConfig, Ord
 import { siteConfig } from '@/config/site';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { isTestOrder } from '@/lib/testOrder';
+import { DEFAULT_PROMO_CONFIG, resolvePromoConfig, type PromoConfig } from '@/lib/promo';
 
 interface StoreContextType {
   products: PerfumeProduct[];
@@ -18,6 +19,7 @@ interface StoreContextType {
   orders: Order[];
   isLoading: boolean;
   freeForAllDelivery: boolean;
+  promoConfig: PromoConfig;
   refreshStore: () => Promise<void>;
   saveProduct: (product: PerfumeProduct) => Promise<{ success: boolean; error?: string }>;
   deleteProduct: (id: string) => Promise<{ success: boolean; error?: string }>;
@@ -28,6 +30,7 @@ interface StoreContextType {
   updateOrderStatus: (id: string, order_status: OrderStatus, payment_status?: PaymentStatus) => Promise<{ success: boolean; error?: string }>;
   deleteOrder: (id: string) => Promise<{ success: boolean; error?: string }>;
   updateSettings: (contact: SiteConfig['contact'], social: SiteConfig['social']) => Promise<{ success: boolean; error?: string }>;
+  savePromoConfig: (next: PromoConfig) => Promise<{ success: boolean; error?: string }>;
 }
 
 const StoreContext = createContext<StoreContextType | null>(null);
@@ -43,6 +46,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [freeForAllDelivery, setFreeForAllDelivery] = useState(
     siteConfig.delivery?.freeForAll ?? true
   );
+  const [promoConfig, setPromoConfig] = useState<PromoConfig>(DEFAULT_PROMO_CONFIG);
   const [isLoading, setIsLoading] = useState(true);
 
   // Helper to normalize DB product to PerfumeProduct
@@ -140,6 +144,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (dbSettings.social) setSocial(dbSettings.social);
           if (dbSettings.delivery && typeof dbSettings.delivery.freeForAll === 'boolean') {
             setFreeForAllDelivery(dbSettings.delivery.freeForAll);
+          }
+          if (dbSettings.promo && typeof dbSettings.promo === 'object') {
+            setPromoConfig(resolvePromoConfig(dbSettings.promo));
           }
         }
 
@@ -472,6 +479,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // Campagne promotionnelle globale (auto-expirante)
+  const savePromoConfig = async (next: PromoConfig) => {
+    const prev = promoConfig;
+    try {
+      setPromoConfig(next);
+      if (supabase && isSupabaseConfigured) {
+        const { error } = await supabase
+          .from('site_settings')
+          .upsert({ id: 'main', promo: next });
+        if (error) throw error;
+      }
+      return { success: true };
+    } catch (err: any) {
+      setPromoConfig(prev);
+      return { success: false, error: err.message };
+    }
+  };
+
   const heroProduct = products.find(p => p.isHero) || products[0] || siteConfig.products[0];
   const popularList = products.filter(p => p.isPopular);
   const selectionDuMoment = popularList.length >= 2 ? popularList : products.slice(0, 4);
@@ -490,6 +515,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         orders,
         isLoading,
         freeForAllDelivery,
+        promoConfig,
         refreshStore,
         saveProduct,
         deleteProduct,
@@ -500,6 +526,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         deleteOrder,
         updateSettings,
         saveDeliverySettings,
+        savePromoConfig,
       }}
     >
       {children}
