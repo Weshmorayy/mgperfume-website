@@ -7,6 +7,8 @@ import { PerfumeProduct, ScentFamily } from '@/types';
 import { siteConfig } from '@/config/site';
 import { useStore } from '@/context/StoreContext';
 import { sortNewestFirst } from '@/lib/productSort';
+import { getDiscountedPrice, PROMO_PERCENT_LABEL } from '@/lib/promo';
+import { usePromo } from '@/lib/usePromo';
 import {
   availableFamilies,
   brandFacets,
@@ -31,6 +33,7 @@ export function Catalog({
   itemsPerPage = 12,
 }: CatalogProps) {
   const { products: storeProducts } = useStore();
+  const { active: promoActive } = usePromo();
   const rawProducts = overrideProducts || storeProducts;
 
   const [selectedFamily, setSelectedFamily] = useState<ScentFamily>('all');
@@ -130,7 +133,14 @@ export function Catalog({
   }, [filteredProducts, currentPage, itemsPerPage]);
 
   const handleAdd = (product: PerfumeProduct) => {
-    onAddToCart(product);
+    const pricedProduct = promoActive
+      ? {
+          ...product,
+          price: getDiscountedPrice(product.price),
+          originalPrice: product.originalPrice ?? product.price,
+        }
+      : product;
+    onAddToCart(pricedProduct);
     setAddedId(product.id);
     setTimeout(() => setAddedId(null), 1500);
   };
@@ -277,6 +287,11 @@ export function Catalog({
                           Rupture de stock
                         </span>
                       )}
+                      {promoActive && product.price > 0 && (
+                        <span className="px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-[#171513] text-[#F3E5AB] border border-[#C59B3F]/40">
+                          {PROMO_PERCENT_LABEL}
+                        </span>
+                      )}
                       {product.badge ? (
                         <span className="px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-[#FBF4E2] text-[#967120] border border-[#E8DCC2]">
                           {product.badge}
@@ -344,12 +359,12 @@ export function Catalog({
                 <div className="mt-4 pt-3 border-t border-[#E8DCC2] flex items-center justify-between gap-3">
                   <div>
                     <div className="text-base font-extrabold text-[#171513]">
-                      {product.price.toLocaleString('fr-FR')}{' '}
+                      {(promoActive ? getDiscountedPrice(product.price) : product.price).toLocaleString('fr-FR')}{' '}
                       <span className="text-xs text-[#967120] font-bold">FCFA</span>
                     </div>
-                    {product.originalPrice && (
+                    {(promoActive || product.originalPrice) && (
                       <div className="text-[10px] text-[#9E968D] line-through">
-                        {product.originalPrice.toLocaleString('fr-FR')} FCFA
+                        {(promoActive ? (product.originalPrice ?? product.price) : product.originalPrice!).toLocaleString('fr-FR')} FCFA
                       </div>
                     )}
                   </div>

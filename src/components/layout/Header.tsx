@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShoppingBag, Phone, Menu, X, Sparkles, ChevronRight, MapPin } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { usePromo } from '@/lib/usePromo';
 
 interface HeaderProps {
   cartCount: number;
@@ -15,6 +16,7 @@ interface HeaderProps {
 export function Header({ cartCount, onOpenCart }: HeaderProps) {
   const pathname = usePathname();
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+  const { active: promoActive } = usePromo();
 
   // Lock body scroll when drawer is open
   useEffect(() => {
@@ -43,7 +45,9 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
         <div className="bg-[#171513] text-[#F3E5AB] text-[9.5px] sm:text-[11px] py-1 px-2 text-center border-b border-[#C59B3F]/20 flex items-center justify-center gap-1.5 whitespace-nowrap overflow-hidden">
           <Sparkles className="w-3 h-3 text-[#C59B3F] flex-shrink-0 animate-pulse" />
           <span className="font-medium tracking-wide truncate">
-            Livraison Express Dakar (2h-4h) • 100% Parfums Originaux & Certifiés
+            {promoActive
+              ? 'Offre de Décembre : -15% sur toutes nos fragrances jusqu’au 15 décembre • Livraison Express Dakar (2h-4h)'
+              : 'Livraison Express Dakar (2h-4h) • 100% Parfums Originaux & Certifiés'}
           </span>
         </div>
 

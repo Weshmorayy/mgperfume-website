@@ -10,6 +10,7 @@ import { ProductModal } from '@/components/sections/ProductModal';
 import { CartDrawer } from '@/components/sections/CartDrawer';
 import { RitualSection } from '@/components/sections/RitualSection';
 import { EditorialBanners } from '@/components/sections/EditorialBanners';
+import { PromoBanner } from '@/components/sections/PromoBanner';
 import { PerfumeProduct, CartItem } from '@/types';
 import { ArrowRight, Sparkles, Award } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
@@ -72,6 +73,9 @@ export default function HomePage() {
 
       <main className="flex-grow">
         <Hero onSelectProduct={p => setSelectedProduct(p)} />
+
+        {/* Offre de décembre (-15% du 2 au 15 décembre, auto-expirante) */}
+        <PromoBanner variant="photo" />
 
         {/* Editorial Visual Banners (Shooting Studio & Olfea style inspiration) */}
         <EditorialBanners />

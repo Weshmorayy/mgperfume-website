@@ -4,6 +4,8 @@ import React from 'react';
 import Image from 'next/image';
 import { X, Plus, Sparkles, Droplet, Heart, Wind, ShieldCheck } from 'lucide-react';
 import { PerfumeProduct } from '@/types';
+import { getDiscountedPrice, getPromoSavings, PROMO_PERCENT_LABEL } from '@/lib/promo';
+import { usePromo } from '@/lib/usePromo';
 
 interface ProductModalProps {
   product: PerfumeProduct | null;
@@ -12,7 +14,12 @@ interface ProductModalProps {
 }
 
 export function ProductModal({ product, onClose, onAddToCart }: ProductModalProps) {
+  const { active: promoActive } = usePromo();
   if (!product) return null;
+
+  const effectivePrice = promoActive ? getDiscountedPrice(product.price) : product.price;
+  const originalPrice = promoActive ? (product.originalPrice ?? product.price) : product.originalPrice;
+  const savings = promoActive ? getPromoSavings(product.price) : 0;
 
   return (
     <div 
@@ -49,10 +56,19 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                   className="object-contain"
                 />
               </div>
-              {product.badge && (
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-widest bg-[#FBF4E2] text-[#967120] border border-[#E8DCC2] uppercase">
-                  {product.badge}
-                </span>
+              {(promoActive || product.badge) && (
+                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                  {promoActive && (
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-widest bg-[#171513] text-[#F3E5AB] border border-[#C59B3F]/40 uppercase">
+                      {PROMO_PERCENT_LABEL} · Offre de décembre
+                    </span>
+                  )}
+                  {product.badge && (
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-widest bg-[#FBF4E2] text-[#967120] border border-[#E8DCC2] uppercase">
+                      {product.badge}
+                    </span>
+                  )}
+                </div>
               )}
             </div>
 
@@ -65,10 +81,24 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
               <h2 className="font-luxury text-2xl font-bold text-[#171513] mt-0.5">
                 {product.name}
               </h2>
-              <div className="text-lg font-extrabold text-[#171513] mt-1">
-                {product.price.toLocaleString('fr-FR')}{' '}
-                <span className="text-xs text-[#967120] font-bold">FCFA</span>{' '}
-                <span className="text-xs text-[#9E968D] font-normal font-mono">({product.volume})</span>
+              <div className="mt-1 space-y-0.5">
+                <div className="flex flex-wrap items-baseline gap-2 text-lg font-extrabold text-[#171513]">
+                  <span>
+                    {effectivePrice.toLocaleString('fr-FR')}{' '}
+                    <span className="text-xs text-[#967120] font-bold">FCFA</span>
+                  </span>
+                  {originalPrice && originalPrice > effectivePrice && (
+                    <span className="text-xs text-[#9E968D] font-normal line-through">
+                      {originalPrice.toLocaleString('fr-FR')} FCFA
+                    </span>
+                  )}
+                  <span className="text-xs text-[#9E968D] font-normal font-mono">({product.volume})</span>
+                </div>
+                {savings > 0 && (
+                  <p className="text-[11px] font-semibold text-[#967120]">
+                    Économisez {savings.toLocaleString('fr-FR')} FCFA jusqu&apos;au 15 décembre
+                  </p>
+                )}
               </div>
             </div>
 
@@ -132,13 +162,13 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
               ) : (
                 <button
                   onClick={() => {
-                    onAddToCart(product);
+                    onAddToCart({ ...product, price: effectivePrice, originalPrice });
                     onClose();
                   }}
                   className="w-full py-3 rounded-full bg-[#171513] hover:bg-[#C59B3F] text-white font-bold text-xs tracking-wider uppercase transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Plus className="w-4 h-4" />
-                  Ajouter au Panier ({product.price.toLocaleString('fr-FR')} FCFA)
+                  Ajouter au Panier ({effectivePrice.toLocaleString('fr-FR')} FCFA)
                 </button>
               )}
             </div>

@@ -20,6 +20,7 @@ import {
 import { CartItem, Order } from '@/types';
 import { siteConfig } from '@/config/site';
 import { useStore } from '@/context/StoreContext';
+import { usePromo } from '@/lib/usePromo';
 
 /** Référence de commande lisible, ex. MGP-20261016-4821 */
 const generateOrderReference = (): string => {
@@ -47,6 +48,7 @@ export function CartDrawer({
   onClearCart,
 }: CartDrawerProps) {
   const { shippingZones, saveOrder, social, freeForAllDelivery, contact } = useStore();
+  const { active: promoActive } = usePromo();
 
   // Numéro WhatsApp boutique : valeur dynamique éditable en admin (site_settings),
   // repli sur le numéro par défaut de siteConfig si jamais absent.
@@ -288,6 +290,12 @@ export function CartDrawer({
           {/* Drawer Footer & Checkout */}
           {items.length > 0 && (
             <div className="p-4 sm:p-5 border-t border-[#E8DCC2] bg-[#FAF8F5] space-y-3.5">
+              {promoActive && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FBF4E2] border border-[#E8DCC2] text-[11px] font-semibold text-[#967120]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#C59B3F] flex-shrink-0" />
+                  <span>Offre de Décembre : -15% appliqué jusqu&apos;au 15 décembre</span>
+                </div>
+              )}
               
               {/* Delivery Zone Selector */}
               <div className="space-y-1">

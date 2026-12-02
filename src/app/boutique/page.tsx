@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Catalog } from '@/components/sections/Catalog';
+import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ProductModal } from '@/components/sections/ProductModal';
 import { CartDrawer } from '@/components/sections/CartDrawer';
 import { PerfumeProduct, CartItem } from '@/types';
@@ -71,6 +72,9 @@ export default function BoutiquePage() {
             Trouvez votre signature olfactive parmi nos parfums orientaux et créations originales.
           </p>
         </div>
+
+        {/* Offre de décembre (-15% du 2 au 15 décembre, auto-expirante) */}
+        <PromoBanner variant="editorial" href="#catalogue" />
 
         <Catalog
           onAddToCart={handleAddToCart}

@@ -7,6 +7,8 @@ import { Sparkles, ShieldCheck, Truck, ArrowRight } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { useStore } from '@/context/StoreContext';
 import { PerfumeProduct } from '@/types';
+import { getDiscountedPrice, PROMO_PERCENT_LABEL } from '@/lib/promo';
+import { usePromo } from '@/lib/usePromo';
 
 interface HeroProps {
   onExploreClick?: () => void;
@@ -15,6 +17,11 @@ interface HeroProps {
 
 export function Hero({ onExploreClick, onSelectProduct }: HeroProps) {
   const { heroProduct, contact } = useStore();
+  const { active: promoActive } = usePromo();
+  const effectiveHeroPrice = promoActive ? getDiscountedPrice(heroProduct.price) : heroProduct.price;
+  const originalHeroPrice = promoActive
+    ? (heroProduct.originalPrice ?? heroProduct.price)
+    : heroProduct.originalPrice;
 
   // Numéro WhatsApp dynamique éditable en admin (site_settings), repli sur siteConfig.
   const activeWhatsapp = (contact?.whatsappNumber || contact?.phone || siteConfig.contact.whatsappNumber).replace(/[^0-9]/g, '');
@@ -106,11 +113,16 @@ export function Hero({ onExploreClick, onSelectProduct }: HeroProps) {
               <p className="text-xs text-[#6B655E] line-clamp-1">{heroProduct.tagline || heroProduct.categoryLabel}</p>
               <div className="pt-1 flex items-center justify-center gap-2">
                 <span className="text-sm font-extrabold text-[#967120]">
-                  {heroProduct.price.toLocaleString('fr-FR')} FCFA
+                  {effectiveHeroPrice.toLocaleString('fr-FR')} FCFA
                 </span>
-                {heroProduct.originalPrice && (
+                {originalHeroPrice && originalHeroPrice > effectiveHeroPrice && (
                   <span className="text-xs text-red-500 line-through">
-                    {heroProduct.originalPrice.toLocaleString('fr-FR')} FCFA
+                    {originalHeroPrice.toLocaleString('fr-FR')} FCFA
+                  </span>
+                )}
+                {promoActive && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#171513] text-[#F3E5AB] text-[10px] font-bold">
+                    {PROMO_PERCENT_LABEL}
                   </span>
                 )}
               </div>
