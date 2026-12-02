@@ -15,6 +15,8 @@ set promo = jsonb_build_object(
 )
 where id = 'main' and (promo is null or promo = '{}'::jsonb);
 
+drop function if exists public.create_order(jsonb, text, text, text, text, text, text, text);
+
 create or replace function public.create_order(
   p_items             jsonb,
   p_customer_name     text,
