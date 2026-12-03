@@ -93,6 +93,35 @@ export function getPromoSavings(
   return Math.max(0, price - getDiscountedPrice(price, now, config));
 }
 
+/**
+ * Calcule le prix affiché et le prix barré d'un parfum en évitant toute double remise :
+ * - Si la campagne globale est active, elle s'applique sur le prix normal (`originalPrice ?? price`).
+ * - Sinon, on conserve le prix et le prix barré manuels du produit.
+ */
+export function getEffectiveProductPrices(
+  price: number,
+  originalPrice: number | undefined,
+  promoActive: boolean,
+  config: PromoConfig = DEFAULT_PROMO_CONFIG,
+): { effectivePrice: number; strikethroughPrice: number | undefined; savings: number } {
+  if (promoActive && price > 0) {
+    const basePrice = originalPrice && originalPrice > price ? originalPrice : price;
+    const effectivePrice = getDiscountedPrice(basePrice, new Date(), config);
+    const strikethroughPrice = basePrice > effectivePrice ? basePrice : undefined;
+    return {
+      effectivePrice,
+      strikethroughPrice,
+      savings: Math.max(0, basePrice - effectivePrice),
+    };
+  }
+  const strikethroughPrice = originalPrice && originalPrice > price ? originalPrice : undefined;
+  return {
+    effectivePrice: price,
+    strikethroughPrice,
+    savings: strikethroughPrice ? strikethroughPrice - price : 0,
+  };
+}
+
 export function getPromoCountdownLabel(
   now: Date = new Date(),
   config: PromoConfig = DEFAULT_PROMO_CONFIG,

@@ -7,7 +7,7 @@ import { PerfumeProduct, ScentFamily } from '@/types';
 import { siteConfig } from '@/config/site';
 import { useStore } from '@/context/StoreContext';
 import { sortNewestFirst } from '@/lib/productSort';
-import { getDiscountedPrice, isDuplicatePromoBadge } from '@/lib/promo';
+import { getEffectiveProductPrices, isDuplicatePromoBadge } from '@/lib/promo';
 import { usePromo } from '@/lib/usePromo';
 import {
   availableFamilies,
@@ -133,11 +133,17 @@ export function Catalog({
   }, [filteredProducts, currentPage, itemsPerPage]);
 
   const handleAdd = (product: PerfumeProduct) => {
+    const { effectivePrice, strikethroughPrice } = getEffectiveProductPrices(
+      product.price,
+      product.originalPrice,
+      promoActive,
+      promoConfig,
+    );
     const pricedProduct = promoActive
       ? {
           ...product,
-          price: getDiscountedPrice(product.price, new Date(), promoConfig),
-          originalPrice: product.originalPrice ?? product.price,
+          price: effectivePrice,
+          originalPrice: strikethroughPrice,
         }
       : product;
     onAddToCart(pricedProduct);
@@ -357,17 +363,27 @@ export function Catalog({
 
                 {/* Price & Action Button */}
                 <div className="mt-4 pt-3 border-t border-[#E8DCC2] flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-base font-extrabold text-[#171513]">
-                      {(promoActive ? getDiscountedPrice(product.price, new Date(), promoConfig) : product.price).toLocaleString('fr-FR')}{' '}
-                      <span className="text-xs text-[#967120] font-bold">FCFA</span>
-                    </div>
-                    {(promoActive || product.originalPrice) && (
-                      <div className="text-[10px] text-[#9E968D] line-through">
-                        {(promoActive ? (product.originalPrice ?? product.price) : product.originalPrice!).toLocaleString('fr-FR')} FCFA
+                  {(() => {
+                    const { effectivePrice, strikethroughPrice } = getEffectiveProductPrices(
+                      product.price,
+                      product.originalPrice,
+                      promoActive,
+                      promoConfig,
+                    );
+                    return (
+                      <div>
+                        <div className="text-base font-extrabold text-[#171513]">
+                          {effectivePrice.toLocaleString('fr-FR')}{' '}
+                          <span className="text-xs text-[#967120] font-bold">FCFA</span>
+                        </div>
+                        {strikethroughPrice && (
+                          <div className="text-[10px] text-[#9E968D] line-through">
+                            {strikethroughPrice.toLocaleString('fr-FR')} FCFA
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
 
                   <button
                     onClick={() => product.inStock !== false && handleAdd(product)}

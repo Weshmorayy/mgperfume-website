@@ -7,7 +7,7 @@ import { Sparkles, ShieldCheck, Truck, ArrowRight } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { useStore } from '@/context/StoreContext';
 import { PerfumeProduct } from '@/types';
-import { getDiscountedPrice } from '@/lib/promo';
+import { getEffectiveProductPrices } from '@/lib/promo';
 import { usePromo } from '@/lib/usePromo';
 
 interface HeroProps {
@@ -18,10 +18,12 @@ interface HeroProps {
 export function Hero({ onExploreClick, onSelectProduct }: HeroProps) {
   const { heroProduct, contact } = useStore();
   const { active: promoActive, config: promoConfig, percentLabel } = usePromo();
-  const effectiveHeroPrice = promoActive ? getDiscountedPrice(heroProduct.price, new Date(), promoConfig) : heroProduct.price;
-  const originalHeroPrice = promoActive
-    ? (heroProduct.originalPrice ?? heroProduct.price)
-    : heroProduct.originalPrice;
+  const { effectivePrice: effectiveHeroPrice, strikethroughPrice: originalHeroPrice } = getEffectiveProductPrices(
+    heroProduct.price,
+    heroProduct.originalPrice,
+    promoActive,
+    promoConfig,
+  );
 
   // Numéro WhatsApp dynamique éditable en admin (site_settings), repli sur siteConfig.
   const activeWhatsapp = (contact?.whatsappNumber || contact?.phone || siteConfig.contact.whatsappNumber).replace(/[^0-9]/g, '');

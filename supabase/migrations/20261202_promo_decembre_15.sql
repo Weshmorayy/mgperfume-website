@@ -57,6 +57,7 @@ declare
   v_pid         text;
   v_qty         int;
   v_price       numeric;
+  v_orig_price  numeric;
   v_free        boolean;
   v_count       int := 0;
   v_units       int := 0;
@@ -155,8 +156,8 @@ begin
       v_qty := 20;
     end if;
 
-    select p.price, coalesce(p.free_delivery, false)
-      into v_price, v_free
+    select p.price, p.original_price, coalesce(p.free_delivery, false)
+      into v_price, v_orig_price, v_free
       from public.products p
      where p.id = v_pid;
 
@@ -173,7 +174,10 @@ begin
     end if;
 
     if v_promo_active and v_price > 0 then
-      v_price := round(v_price * (1 - v_promo_pct / 100.0));
+      v_price := round(
+        (case when v_orig_price is not null and v_orig_price > v_price then v_orig_price else v_price end)
+        * (1 - v_promo_pct / 100.0)
+      );
     end if;
 
     if v_free then

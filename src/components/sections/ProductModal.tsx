@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { X, Plus, Sparkles, Droplet, Heart, Wind, ShieldCheck, Share2, Check } from 'lucide-react';
 import { PerfumeProduct } from '@/types';
-import { getDiscountedPrice, getPromoSavings, isDuplicatePromoBadge } from '@/lib/promo';
+import { getEffectiveProductPrices, isDuplicatePromoBadge } from '@/lib/promo';
 import { usePromo } from '@/lib/usePromo';
 
 interface ProductModalProps {
@@ -60,9 +60,12 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
 
   if (!product) return null;
 
-  const effectivePrice = promoActive ? getDiscountedPrice(product.price, new Date(), promoConfig) : product.price;
-  const originalPrice = promoActive ? (product.originalPrice ?? product.price) : product.originalPrice;
-  const savings = promoActive ? getPromoSavings(product.price, new Date(), promoConfig) : 0;
+  const { effectivePrice, strikethroughPrice: originalPrice, savings } = getEffectiveProductPrices(
+    product.price,
+    product.originalPrice,
+    promoActive,
+    promoConfig,
+  );
   const showProductBadge = Boolean(product.badge && !(promoActive && isDuplicatePromoBadge(product.badge, discountPercent)));
 
   const handleShare = async () => {

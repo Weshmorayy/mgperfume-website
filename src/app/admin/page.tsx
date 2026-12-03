@@ -71,7 +71,7 @@ import { siteConfig } from '@/config/site';
 import { PerfumeProduct, EditorialBanner, ShippingZone, FAQItem, ScentFamily, SiteBackup, Order, OrderItem, OrderStatus, PaymentStatus } from '@/types';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useStore } from '@/context/StoreContext';
-import { isPromoActive, isoToLocalInput, localInputToIso, type PromoConfig } from '@/lib/promo';
+import { isPromoActive, isDuplicatePromoBadge, isoToLocalInput, localInputToIso, type PromoConfig } from '@/lib/promo';
 import { isTestOrder } from '@/lib/testOrder';
 import { compareNewestFirst } from '@/lib/productSort';
 import { availableFamilies, brandFacets, matchesSearchQuery } from '@/lib/productSearch';
@@ -3970,13 +3970,16 @@ END $guard$;
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-[#967120] uppercase">Prix Barré Promo (Optionnel)</label>
+                  <label className="text-[10px] font-bold text-[#967120] uppercase">
+                    Prix Barré Promo {isPromoActive(new Date(), promoConfig) ? '(Verrouillé — campagne active)' : '(Optionnel)'}
+                  </label>
                   <input
                     type="number"
+                    disabled={isPromoActive(new Date(), promoConfig)}
                     placeholder="ex: 30000"
                     value={editingProduct.originalPrice || ''}
                     onChange={e => setEditingProduct({ ...editingProduct, originalPrice: e.target.value ? Number(e.target.value) : undefined })}
-                    className={`w-full px-3 py-2 rounded-xl border focus:outline-none focus:border-[#C59B3F] ${inputBg}`}
+                    className={`w-full px-3 py-2 rounded-xl border focus:outline-none focus:border-[#C59B3F] disabled:opacity-50 disabled:cursor-not-allowed ${inputBg}`}
                   />
                 </div>
 
@@ -3992,7 +3995,7 @@ END $guard$;
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-[#967120] uppercase">Badge Promotionnel</label>
+                  <label className="text-[10px] font-bold text-[#967120] uppercase">Badge Éditorial</label>
                   <input
                     type="text"
                     value={editingProduct.badge || ''}
@@ -4000,6 +4003,11 @@ END $guard$;
                     placeholder="ex: Bestseller, Coup de Cœur, Nouveauté"
                     className={`w-full px-3 py-2 rounded-xl border focus:outline-none focus:border-[#C59B3F] ${inputBg}`}
                   />
+                  {isPromoActive(new Date(), promoConfig) && isDuplicatePromoBadge(editingProduct.badge, promoConfig.discountPercent) && (
+                    <p className="text-[11px] font-semibold text-amber-700 mt-1">
+                      Attention : une campagne globale (-{promoConfig.discountPercent}%) est active, ce badge « {editingProduct.badge} » sera masqué pour éviter les doublons.
+                    </p>
+                  )}
                 </div>
 
                 <div>

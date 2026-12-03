@@ -108,6 +108,7 @@ export function PromosStudio({ cardBgClass, onSuccess }: PromosStudioProps) {
   const [filter, setFilter] = useState<CatalogFilter>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDiscount, setBulkDiscount] = useState<number>(10);
+  const [bulkAmountFcfa, setBulkAmountFcfa] = useState<number>(3000);
   const [customBadge, setCustomBadge] = useState<string>('Nouveauté');
   const [busyBulk, setBusyBulk] = useState(false);
 
@@ -556,54 +557,120 @@ export function PromosStudio({ cardBgClass, onSuccess }: PromosStudioProps) {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-[#E8DCC2]/60">
-              {/* Action Remise individuelle */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold uppercase text-[#6B655E]">Prix barré :</span>
-                {[10, 15, 20, 25].map(pct => (
-                  <button
-                    key={pct}
-                    type="button"
-                    disabled={busyBulk || selectedIds.length === 0}
-                    onClick={() =>
-                      applyBulk(
-                        p => {
-                          const base = p.originalPrice && p.originalPrice > p.price ? p.originalPrice : p.price;
-                          return {
-                            ...p,
-                            originalPrice: base,
-                            price: Math.round(base * (1 - pct / 100)),
-                          };
-                        },
-                        `Remise -${pct}% appliquée à ${selectedIds.length} parfum(s) !`,
-                      )
-                    }
-                    className={`px-2.5 py-1 rounded-full text-xs font-bold border transition-colors disabled:opacity-40 ${
-                      bulkDiscount === pct
-                        ? 'bg-[#171513] text-[#F3E5AB] border-[#171513]'
-                        : 'bg-white border-[#E8DCC2] text-[#171513] hover:border-[#C59B3F]'
-                    }`}
-                  >
-                    -{pct}%
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  disabled={busyBulk || selectedIds.length === 0}
-                  onClick={() =>
-                    applyBulk(
-                      p => ({
-                        ...p,
-                        price: p.originalPrice && p.originalPrice > p.price ? p.originalPrice : p.price,
-                        originalPrice: undefined,
-                      }),
-                      `Prix normaux restaurés sur ${selectedIds.length} parfum(s).`,
-                    )
-                  }
-                  className="px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 disabled:opacity-40"
-                >
-                  Retirer prix barré
-                </button>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-[#E8DCC2]/60">
+              {/* Action Remise individuelle (verrouillée si campagne globale active) */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase text-[#6B655E]">Remises individuelles (Prix barré)</span>
+                  {campaignActiveNow && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                      Verrouillé (campagne active)
+                    </span>
+                  )}
+                </div>
+
+                {campaignActiveNow ? (
+                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                    La campagne globale (-{promoDraft.discountPercent}%) s’applique à tout le catalogue et remplace les remises manuelles. Désactivez la campagne dans l’onglet 1 pour gérer des remises par parfum.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {[10, 15, 20, 25].map(pct => (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() => setBulkDiscount(pct)}
+                          className={`px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${
+                            bulkDiscount === pct
+                              ? 'bg-[#171513] text-[#F3E5AB] border-[#171513]'
+                              : 'bg-white border-[#E8DCC2] text-[#171513] hover:border-[#C59B3F]'
+                          }`}
+                        >
+                          -{pct}%
+                        </button>
+                      ))}
+                      <input
+                        type="number"
+                        min={1}
+                        max={90}
+                        value={bulkDiscount}
+                        onChange={e => setBulkDiscount(Math.max(1, Math.min(90, Number(e.target.value) || 1)))}
+                        className="w-16 text-xs px-2.5 py-1 rounded-full bg-white border border-[#E8DCC2] text-[#171513]"
+                        aria-label="Pourcentage personnalisé"
+                      />
+                      <button
+                        type="button"
+                        disabled={busyBulk || selectedIds.length === 0}
+                        onClick={() =>
+                          applyBulk(
+                            p => {
+                              const base = p.originalPrice && p.originalPrice > p.price ? p.originalPrice : p.price;
+                              return {
+                                ...p,
+                                originalPrice: base,
+                                price: Math.round(base * (1 - bulkDiscount / 100)),
+                              };
+                            },
+                            `Remise -${bulkDiscount}% appliquée à ${selectedIds.length} parfum(s) !`,
+                          )
+                        }
+                        className="px-3 py-1 rounded-full bg-[#171513] text-white text-xs font-bold hover:bg-[#C59B3F] disabled:opacity-40"
+                      >
+                        Appliquer -{bulkDiscount}%
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="number"
+                        min={500}
+                        step={500}
+                        value={bulkAmountFcfa}
+                        onChange={e => setBulkAmountFcfa(Math.max(500, Number(e.target.value) || 500))}
+                        className="w-28 text-xs px-3 py-1.5 rounded-full bg-white border border-[#E8DCC2] text-[#171513]"
+                        aria-label="Montant de remise en FCFA"
+                      />
+                      <button
+                        type="button"
+                        disabled={busyBulk || selectedIds.length === 0}
+                        onClick={() =>
+                          applyBulk(
+                            p => {
+                              const base = p.originalPrice && p.originalPrice > p.price ? p.originalPrice : p.price;
+                              return {
+                                ...p,
+                                originalPrice: base,
+                                price: Math.max(500, base - bulkAmountFcfa),
+                              };
+                            },
+                            `Remise -${bulkAmountFcfa.toLocaleString('fr-FR')} FCFA appliquée à ${selectedIds.length} parfum(s) !`,
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-full bg-[#967120] text-white text-xs font-bold hover:bg-[#171513] disabled:opacity-40"
+                      >
+                        Déduire -{bulkAmountFcfa.toLocaleString('fr-FR')} FCFA
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyBulk || selectedIds.length === 0}
+                        onClick={() =>
+                          applyBulk(
+                            p => ({
+                              ...p,
+                              price: p.originalPrice && p.originalPrice > p.price ? p.originalPrice : p.price,
+                              originalPrice: undefined,
+                            }),
+                            `Prix normaux restaurés sur ${selectedIds.length} parfum(s).`,
+                          )
+                        }
+                        className="px-2.5 py-1.5 rounded-full text-xs font-bold bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 disabled:opacity-40"
+                      >
+                        Retirer prix barré
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Action Badge éditorial avec garde-fou */}
@@ -725,7 +792,7 @@ export function PromosStudio({ cardBgClass, onSuccess }: PromosStudioProps) {
                         </button>
                       </span>
                     )}
-                    {hasStrike && (
+                    {hasStrike && !campaignActiveNow && (
                       <button
                         type="button"
                         onClick={() =>
