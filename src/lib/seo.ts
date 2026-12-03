@@ -18,8 +18,13 @@ export function generatePageMetadata({
 }: PageSeoProps = {}): Metadata {
   const pageTitle = title ? `${title} | ${siteConfig.brandName}` : siteConfig.name;
   const pageDescription = description || siteConfig.description;
-  const pageImage = image ? `${siteConfig.url}${image}` : `${siteConfig.url}/images/brand/logo.png`;
-  const canonicalUrl = `${siteConfig.url.replace(/\/+$/, '')}${path}`;
+  const baseUrl = siteConfig.url.replace(/\/+$/, '');
+  const pageImage = image
+    ? image.startsWith('http')
+      ? image
+      : `${baseUrl}${image.startsWith('/') ? '' : '/'}${image}`
+    : `${baseUrl}/images/brand/logo.png`;
+  const canonicalUrl = `${baseUrl}${path}`;
 
   return {
     title: pageTitle,

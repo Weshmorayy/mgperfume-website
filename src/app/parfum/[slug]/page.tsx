@@ -8,53 +8,85 @@ import type { PerfumeProduct } from '@/types';
 export const dynamicParams = true;
 export const revalidate = 300;
 
-async function loadAllProducts(): Promise<PerfumeProduct[]> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && key) {
-    try {
-      const res = await fetch(
-        `${url.replace(/\/+$/, '')}/rest/v1/products?select=*&is_archived=eq.false`,
-        {
-          headers: { apikey: key, Authorization: `Bearer ${key}` },
-          next: { revalidate: 300 },
-        },
-      );
-      if (res.ok) {
-        const rows = (await res.json()) as Array<Record<string, unknown>>;
-        if (Array.isArray(rows) && rows.length > 0) {
-          return rows.map((r) => ({
-            id: String(r.id),
-            name: String(r.name ?? ''),
-            brand: String(r.brand ?? 'MG Perfume'),
-            tagline: String(r.tagline ?? ''),
-            price: Number(r.price ?? 0),
-            originalPrice: r.original_price != null ? Number(r.original_price) : undefined,
-            volume: String(r.volume ?? '100 ml'),
-            image: String(r.image ?? '/images/brand/logo.png'),
-            family: (r.family as PerfumeProduct['family']) ?? 'oriental',
-            categoryLabel: String(r.category_label ?? 'Eau de Parfum'),
-            badge: r.badge ? String(r.badge) : undefined,
-            topNotes: Array.isArray(r.top_notes) ? (r.top_notes as string[]) : [],
-            heartNotes: Array.isArray(r.heart_notes) ? (r.heart_notes as string[]) : [],
-            baseNotes: Array.isArray(r.base_notes) ? (r.base_notes as string[]) : [],
-            description: String(r.description ?? ''),
-            isPopular: Boolean(r.is_popular),
-            isHero: Boolean(r.is_hero),
-            freeDelivery: Boolean(r.free_delivery),
-            inStock: r.in_stock !== false,
-            isArchived: Boolean(r.is_archived),
-          }));
-        }
-      }
-    } catch {}
-  }
-  return siteConfig.products.filter(p => !p.isArchived);
+const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://xnmolqmcfnjvcblizahu.supabase.co').replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_NdnRFEges05VDIR1CPZwnw_-vmVDgS9';
+
+function mapRow(r: Record<string, unknown>): PerfumeProduct {
+  return {
+    id: String(r.id),
+    name: String(r.name ?? ''),
+    brand: String(r.brand ?? 'MG Perfume'),
+    tagline: String(r.tagline ?? ''),
+    price: Number(r.price ?? 0),
+    originalPrice: r.original_price != null ? Number(r.original_price) : undefined,
+    volume: String(r.volume ?? '100 ml'),
+    image: String(r.image ?? '/images/brand/logo.png'),
+    family: (r.family as PerfumeProduct['family']) ?? 'oriental',
+    categoryLabel: String(r.category_label ?? 'Eau de Parfum'),
+    badge: r.badge ? String(r.badge) : undefined,
+    topNotes: Array.isArray(r.top_notes) ? (r.top_notes as string[]) : [],
+    heartNotes: Array.isArray(r.heart_notes) ? (r.heart_notes as string[]) : [],
+    baseNotes: Array.isArray(r.base_notes) ? (r.base_notes as string[]) : [],
+    description: String(r.description ?? ''),
+    isPopular: Boolean(r.is_popular),
+    isHero: Boolean(r.is_hero),
+    freeDelivery: Boolean(r.free_delivery),
+    inStock: r.in_stock !== false,
+    isArchived: Boolean(r.is_archived),
+  };
+}
+
+async function loadProductById(id: string): Promise<PerfumeProduct | undefined> {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?select=*&id=eq.${encodeURIComponent(id)}&is_archived=eq.false&limit=1`,
+      {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+        next: { revalidate: 300 },
+      },
+    );
+    if (res.ok) {
+      const rows = (await res.json()) as Array<Record<string, unknown>>;
+      if (Array.isArray(rows) && rows[0]) return mapRow(rows[0]);
+    }
+  } catch {}
+  return siteConfig.products.find(p => p.id === id && !p.isArchived);
+}
+
+async function loadRelatedProducts(family: string, excludeId: string): Promise<PerfumeProduct[]> {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?select=id,name,brand,price,original_price,image,family&is_archived=eq.false&family=eq.${encodeURIComponent(family)}&id=neq.${encodeURIComponent(excludeId)}&limit=4`,
+      {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+        next: { revalidate: 300 },
+      },
+    );
+    if (res.ok) {
+      const rows = (await res.json()) as Array<Record<string, unknown>>;
+      if (Array.isArray(rows) && rows.length > 0) return rows.map(mapRow);
+    }
+  } catch {}
+  return siteConfig.products.filter(p => p.id !== excludeId && !p.isArchived).slice(0, 4);
 }
 
 export async function generateStaticParams() {
-  const products = await loadAllProducts();
-  return products.map(p => ({ slug: p.id }));
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?select=id&is_archived=eq.false`,
+      {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+        next: { revalidate: 300 },
+      },
+    );
+    if (res.ok) {
+      const rows = (await res.json()) as Array<{ id: string }>;
+      if (Array.isArray(rows) && rows.length > 0) {
+        return rows.map(r => ({ slug: r.id }));
+      }
+    }
+  } catch {}
+  return siteConfig.products.filter(p => !p.isArchived).map(p => ({ slug: p.id }));
 }
 
 export async function generateMetadata({
@@ -63,9 +95,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const decoded = decodeURIComponent(slug);
-  const products = await loadAllProducts();
-  const product = products.find(p => p.id === decoded);
+  const product = await loadProductById(decodeURIComponent(slug));
   if (!product) return { title: 'Parfum introuvable' };
 
   return generatePageMetadata({
@@ -85,17 +115,10 @@ export default async function ParfumPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const decoded = decodeURIComponent(slug);
-  const products = await loadAllProducts();
-  const product = products.find(p => p.id === decoded);
+  const product = await loadProductById(decodeURIComponent(slug));
   if (!product) notFound();
 
-  const sameFamily = products.filter(p => p.id !== product.id && p.family === product.family);
-  const relatedProducts = (
-    sameFamily.length >= 4
-      ? sameFamily
-      : [...sameFamily, ...products.filter(p => p.id !== product.id && p.family !== product.family)]
-  ).slice(0, 4);
+  const relatedProducts = await loadRelatedProducts(product.family, product.id);
 
   const baseUrl = siteConfig.url.replace(/\/+$/, '');
   const absImage = product.image.startsWith('http')
