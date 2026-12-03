@@ -165,11 +165,11 @@ export function CartDrawer({
     const confirmedOrder = saved.order;
 
     const orderLines = items.map(
-      (item) => `• *${item.product.name}* (${item.product.brand}) x${item.quantity} — ${(item.product.price * item.quantity).toLocaleString('fr-FR')} FCFA`
+      (item) => `• *${item.product.name}* (${item.product.brand}) x${item.quantity} · ${(item.product.price * item.quantity).toLocaleString('fr-FR')} FCFA`
     );
 
     const message = [
-      '👑 *NOUVELLE COMMANDE — MG PERFUME DAKAR*',
+      '👑 *NOUVELLE COMMANDE · MG PERFUME DAKAR*',
       '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
       `🔖 *Référence :* #${confirmedOrder.ref_command}`,
       `👤 *Client :* ${clientName.trim()}`,
@@ -177,7 +177,7 @@ export function CartDrawer({
       `📍 *Adresse / Quartier :* ${clientAddress.trim()}`,
       confirmedOrder.shipping_cost > 0
         ? `🚚 *Zone :* ${currentZone.name} (+${confirmedOrder.shipping_cost.toLocaleString('fr-FR')} FCFA)`
-        : `🚚 *Zone :* ${currentZone.name} — Livraison offerte`,
+        : `🚚 *Zone :* ${currentZone.name} · Livraison offerte`,
       `⏱️ *Délai estimé :* ${currentZone.delay}`,
       '━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
       '🛍️ *Articles commandés :*',

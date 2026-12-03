@@ -18,7 +18,14 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export const metadata: Metadata = generatePageMetadata();
+export const metadata: Metadata = {
+  ...generatePageMetadata(),
+  icons: {
+    icon: '/images/brand/logo.png',
+    shortcut: '/images/brand/logo.png',
+    apple: '/images/brand/logo.png',
+  },
+};
 
 export default function RootLayout({
   children,

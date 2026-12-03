@@ -1040,10 +1040,10 @@ CREATE TABLE IF NOT EXISTS public.site_backups (
 );
 
 -- ==============================================================================
--- SÉCURITÉ (RLS) — LECTURE PUBLIQUE DU CONTENU VITRINE, ÉCRITURE ADMIN SEULE
+-- SÉCURITÉ (RLS) · LECTURE PUBLIQUE DU CONTENU VITRINE, ÉCRITURE ADMIN SEULE
 --
 -- ⚠ Chaque policy est limitée par une clause « TO ». Une policy sans « TO »
---   s'applique à PUBLIC, donc à « anon » — et la clé « anon » est PUBLIQUE : elle
+--   s'applique à PUBLIC, donc à « anon » · et la clé « anon » est PUBLIQUE : elle
 --   est livrée dans le bundle JavaScript du site statique.
 --   « orders » (nom, téléphone, adresse) et « site_backups » ne sont jamais
 --   lisibles publiquement.
@@ -1149,7 +1149,7 @@ CREATE POLICY "Admin update faqs" ON public.faqs
 CREATE POLICY "Admin delete faqs" ON public.faqs
   FOR DELETE TO authenticated USING (public.is_site_admin());
 
--- ── site_backups — PRIVÉ (un snapshot contient tout le catalogue) ─────────
+-- ── site_backups · PRIVÉ (un snapshot contient tout le catalogue) ─────────
 DROP POLICY IF EXISTS "Public read backups" ON public.site_backups;
 DROP POLICY IF EXISTS "Full access backups" ON public.site_backups;
 DROP POLICY IF EXISTS "Admin read backups" ON public.site_backups;
@@ -1383,7 +1383,7 @@ END $guard$;
               Administration
             </h1>
             <p className="text-xs text-[#6B655E]">
-              MG Perfume — Accès sécurisé
+              MG Perfume · Accès sécurisé
             </p>
           </div>
 
@@ -1830,8 +1830,8 @@ END $guard$;
             <p className="text-xs opacity-75 leading-relaxed">
               La sauvegarde remet en ligne tout ce qu&apos;elle avait enregistré :
               les parfums, les bannières, les frais de livraison, la FAQ, vos
-              coordonnées et vos réseaux. Tout ce que vous avez modifié depuis —
-              prix, stocks, fiches produit, textes — sera écrasé. Ce que cette
+              coordonnées et vos réseaux. Tout ce que vous avez modifié depuis -
+              prix, stocks, fiches produit, textes · sera écrasé. Ce que cette
               sauvegarde n&apos;avait pas encore enregistré reste intact.
             </p>
             <p className="text-xs opacity-75">
@@ -2212,7 +2212,7 @@ END $guard$;
                   const emptyFromArchiveTab = orders.length > 0 && orderArchiveTab !== 'all';
                   const emptyArchiveMessage: Record<'open' | 'delivered' | 'cancelled', string> = {
                     open: 'Aucune commande en attente : tout est traité. Les commandes livrées et annulées sont rangées dans leurs propres onglets « Livrées » et « Annulées ».',
-                    delivered: 'Aucune commande livrée pour le moment. Dès qu’une commande arrive à son terme, elle se range ici — et non dans « À traiter ».',
+                    delivered: 'Aucune commande livrée pour le moment. Dès qu’une commande arrive à son terme, elle se range ici · et non dans « À traiter ».',
                     cancelled: 'Aucune commande annulée pour le moment. Une commande annulée se range ici, hors du flux « À traiter ».',
                   };
 
@@ -2396,11 +2396,11 @@ END $guard$;
 
                             {/* Supprimer une commande : uniquement pour les commandes
                                 de test. Une commande client est la preuve de la vente,
-                                elle reste en base — le bouton n'est même pas rendu. */}
+                                elle reste en base · le bouton n'est même pas rendu. */}
                             {isTestOrder(order) && (
                               <button
                                 onClick={async () => {
-                                  if (confirm(`Commande de test #${order.ref_command} — la supprimer définitivement ?`)) {
+                                  if (confirm(`Commande de test #${order.ref_command} · la supprimer définitivement ?`)) {
                                     const res = await deleteOrder(order.id);
                                     if (res.success) {
                                       showFeedback('Commande de test supprimée');
@@ -3971,7 +3971,7 @@ END $guard$;
 
                 <div>
                   <label className="text-[10px] font-bold text-[#967120] uppercase">
-                    Prix Barré Promo {isPromoActive(new Date(), promoConfig) ? '(Verrouillé — campagne active)' : '(Optionnel)'}
+                    Prix Barré Promo {isPromoActive(new Date(), promoConfig) ? '(Verrouillé · campagne active)' : '(Optionnel)'}
                   </label>
                   <input
                     type="number"

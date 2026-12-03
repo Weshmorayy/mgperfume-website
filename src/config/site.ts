@@ -1,7 +1,7 @@
 import { SiteConfig } from '@/types';
 
 export const siteConfig: SiteConfig = {
-  name: 'MG Perfume — Haute Parfumerie & Fragrances Orientales à Dakar',
+  name: 'MG Perfume · Haute Parfumerie & Fragrances Orientales à Dakar',
   brandName: 'MG Perfume',
   tagline: 'L’art de séduire sans un mot. Senteurs d’Orient et élixirs de caractère.',
   description: 'Boutique exclusive de parfums authentiques, d’élixirs sensuels et de muscs raffinés à Dakar. Commandez vos fragrances avec livraison express à domicile.',

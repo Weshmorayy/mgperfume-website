@@ -460,7 +460,7 @@ function TrafficChart({ data, label }: { data: Bucket[]; label: string }) {
               <div
                 key={d.key}
                 className="group flex flex-1 flex-col items-center justify-end gap-[1px]"
-                title={`${d.label} — ${d.pageviews} page(s) vue(s), ${d.visitors} visiteur(s)`}
+                title={`${d.label} · ${d.pageviews} page(s) vue(s), ${d.visitors} visiteur(s)`}
               >
                 <div className="flex h-full w-full items-end justify-center gap-[1px]">
                   <div
@@ -779,7 +779,7 @@ export default function StatsPanel() {
     },
     {
       label: 'Pages par visite',
-      value: derived?.pagesPerVisit == null ? '—' : String(derived.pagesPerVisit),
+      value: derived?.pagesPerVisit == null ? '-' : String(derived.pagesPerVisit),
       icon: ChartColumn,
     },
     {
@@ -789,7 +789,7 @@ export default function StatsPanel() {
     },
     {
       label: 'Taux de rebond',
-      value: derived?.bounceRate == null ? '—' : `${derived.bounceRate} %`,
+      value: derived?.bounceRate == null ? '-' : `${derived.bounceRate} %`,
       icon: Compass,
       hint: 'Part des visiteurs repartis après une seule page.',
     },
@@ -993,7 +993,7 @@ export default function StatsPanel() {
               )}
             </>
           ) : fallbackTotal > 0 ? (
-            <TrafficChart data={fallbackDaily} label="Pages vues par jour — 30 derniers jours" />
+            <TrafficChart data={fallbackDaily} label="Pages vues par jour · 30 derniers jours" />
           ) : (
             <EmptyBlock
               icon={<Users size={30} strokeWidth={1.4} />}
@@ -1089,7 +1089,7 @@ export default function StatsPanel() {
                   <EmptyBlock
                     icon={<TriangleAlert size={26} strokeWidth={1.4} />}
                     title="Aucune action enregistrée"
-                    hint="Les clics suivis — ajout au panier, ouverture d’une fiche — apparaîtront ici dès que la mesure sera branchée."
+                    hint="Les clics suivis · ajout au panier, ouverture d’une fiche · apparaîtront ici dès que la mesure sera branchée."
                   />
                 </div>
               </PanelCard>

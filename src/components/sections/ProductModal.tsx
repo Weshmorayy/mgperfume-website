@@ -46,7 +46,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
       umami.track((props) => ({
         ...props,
         url: `/parfum/${encodeURIComponent(product.id)}`,
-        title: `${product.name} — ${product.brand || 'MG Perfume'}`,
+        title: `${product.name} · ${product.brand || 'MG Perfume'}`,
       }));
       umami.track('product_view', {
         id: product.id,
@@ -70,13 +70,11 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
 
   const handleShare = async () => {
     if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('parfum', product.id);
-    const shareUrl = url.toString();
+    const shareUrl = `${window.location.origin}/parfum/${encodeURIComponent(product.id)}`;
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `${product.name} — MG Perfume`,
+          title: `${product.name} · MG Perfume`,
           text: `${product.name} (${effectivePrice.toLocaleString('fr-FR')} FCFA)`,
           url: shareUrl,
         });

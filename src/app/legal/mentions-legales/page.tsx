@@ -7,7 +7,7 @@ export default function MentionsLegales() {
       <h1 className="font-luxury text-3xl font-bold text-[#FBF8F3]">Mentions Légales</h1>
       <p>Éditeur du site : {siteConfig.brandName}</p>
       <p>Adresse : {siteConfig.contact.address}</p>
-      <p>Contact : {siteConfig.contact.phoneFormatted} — {siteConfig.contact.email}</p>
+      <p>Contact : {siteConfig.contact.phoneFormatted} · {siteConfig.contact.email}</p>
     </div>
   );
 }
