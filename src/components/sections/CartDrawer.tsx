@@ -82,8 +82,6 @@ export function CartDrawer({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   const currentZone = zonesList.find(z => z.id === selectedZoneId) || zonesList[0] || {
     id: 'dakar-centre',
     name: 'Dakar Centre',
@@ -197,15 +195,21 @@ export function CartDrawer({
   };
 
   return (
-    <div className="fixed inset-0 !z-[999999] overflow-hidden">
+    <div className={`fixed inset-0 !z-[999999] overflow-hidden ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}>
       {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+      <div
+        className={`fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity duration-300 ${
+          isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
         onClick={onClose}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
-        <div className="w-screen max-w-md bg-white border-l border-[#E8DCC2] flex flex-col shadow-2xl text-[#171513] relative z-10 animate-in slide-in-from-right duration-300">
+        <div
+          className={`w-screen max-w-md bg-white border-l border-[#E8DCC2] flex flex-col shadow-2xl text-[#171513] relative z-10 transition-transform duration-300 ease-out ${
+            isOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
           
           {/* Drawer Header */}
           <div className="p-4 sm:p-5 border-b border-[#E8DCC2] flex items-center justify-between bg-[#FAF8F5]">

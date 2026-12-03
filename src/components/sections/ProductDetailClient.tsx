@@ -18,6 +18,7 @@ import {
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { CartDrawer } from '@/components/sections/CartDrawer';
+import { ProductModal } from '@/components/sections/ProductModal';
 import { PerfumeProduct, CartItem } from '@/types';
 import { getEffectiveProductPrices, isDuplicatePromoBadge } from '@/lib/promo';
 import { usePromo } from '@/lib/usePromo';
@@ -31,6 +32,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
   const { active: promoActive, config: promoConfig, percentLabel, label: promoLabel, discountPercent } = usePromo();
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [selectedRelated, setSelectedRelated] = useState<PerfumeProduct | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -252,16 +254,14 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 text-xs text-[#6B655E]">
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC2]">
-                <Truck className="w-4 h-4 text-[#C59B3F] flex-shrink-0" />
-                <span>Livraison express Dakar 2h à 4h</span>
+            {product.freeDelivery && (
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC2] text-xs text-[#171513]">
+                <ShieldCheck className="w-4 h-4 text-[#967120] flex-shrink-0" />
+                <span>
+                  <strong className="text-[#967120]">Livraison offerte</strong> sur ce parfum.
+                </span>
               </div>
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCC2]">
-                <ShieldCheck className="w-4 h-4 text-[#C59B3F] flex-shrink-0" />
-                <span>100% original & certifié</span>
-              </div>
-            </div>
+            )}
 
             {product.inStock === false ? (
               <button
@@ -285,11 +285,14 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
         {/* Recommandations similaires */}
         {relatedProducts.length > 0 && (
           <section className="space-y-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <h2 className="font-luxury text-xl sm:text-2xl font-bold text-[#171513]">
                 Vous aimerez aussi
               </h2>
-              <Link href="/boutique" className="text-xs font-bold uppercase tracking-wider text-[#967120] hover:underline">
+              <Link
+                href="/boutique"
+                className="text-xs font-bold uppercase tracking-wider text-[#967120] hover:underline shrink-0"
+              >
                 Voir tout le catalogue
               </Link>
             </div>
@@ -297,12 +300,13 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
               {relatedProducts.map(rel => {
                 const relPrices = getEffectiveProductPrices(rel.price, rel.originalPrice, promoActive, promoConfig);
                 return (
-                  <Link
+                  <button
                     key={rel.id}
-                    href={`/parfum/${encodeURIComponent(rel.id)}`}
-                    className="group bg-white rounded-2xl p-4 border border-[#E8DCC2] hover:border-[#C59B3F] transition-all flex flex-col justify-between"
+                    type="button"
+                    onClick={() => setSelectedRelated(rel)}
+                    className="group bg-white rounded-2xl p-4 border border-[#E8DCC2] hover:border-[#C59B3F] transition-all flex flex-col justify-between text-left cursor-pointer"
                   >
-                    <div>
+                    <div className="w-full">
                       <div className="relative w-full h-40 bg-white rounded-xl overflow-hidden mb-3">
                         <Image
                           src={rel.image}
@@ -316,7 +320,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
                         {rel.name}
                       </h3>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-[#E8DCC2]/60 flex items-baseline gap-1.5">
+                    <div className="mt-2 pt-2 border-t border-[#E8DCC2]/60 flex items-baseline gap-1.5 w-full">
                       <span className="text-sm font-extrabold text-[#171513]">
                         {relPrices.effectivePrice.toLocaleString('fr-FR')} FCFA
                       </span>
@@ -326,7 +330,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
                         </span>
                       )}
                     </div>
-                  </Link>
+                  </button>
                 );
               })}
             </div>
@@ -343,6 +347,12 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={id => setCartItems(prev => prev.filter(i => i.product.id !== id))}
         onClearCart={() => setCartItems([])}
+      />
+
+      <ProductModal
+        product={selectedRelated}
+        onClose={() => setSelectedRelated(null)}
+        onAddToCart={p => handleAddToCart(p, p.price, p.originalPrice)}
       />
     </div>
   );

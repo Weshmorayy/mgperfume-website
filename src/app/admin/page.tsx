@@ -402,6 +402,7 @@ export default function AdminDashboardPage() {
       description: '',
       isPopular: false,
       isHero: false,
+      freeDelivery: true,
     });
     setIsProductModalOpen(true);
   };
@@ -4008,6 +4009,24 @@ END $guard$;
                       Attention : une campagne globale (-{promoConfig.discountPercent}%) est active, ce badge « {editingProduct.badge} » sera masqué pour éviter les doublons.
                     </p>
                   )}
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF8F5] border border-[#E8DCC2]">
+                  <div>
+                    <p className="text-xs font-bold text-[#171513]">Livraison offerte sur ce parfum</p>
+                    <p className="text-[10px] text-[#6B655E]">Activé par défaut pour les nouveaux parfums.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditingProduct({ ...editingProduct, freeDelivery: !(editingProduct.freeDelivery ?? true) })}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                      (editingProduct.freeDelivery ?? true)
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-white border border-[#E8DCC2] text-[#6B655E]'
+                    }`}
+                  >
+                    {(editingProduct.freeDelivery ?? true) ? 'Activée' : 'Désactivée'}
+                  </button>
                 </div>
 
                 <div>

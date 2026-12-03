@@ -32,7 +32,7 @@ export function Catalog({
   products: overrideProducts,
   itemsPerPage = 12,
 }: CatalogProps) {
-  const { products: storeProducts } = useStore();
+  const { products: storeProducts, isLoading } = useStore();
   const { active: promoActive, config: promoConfig, percentLabel, discountPercent } = usePromo();
   const rawProducts = overrideProducts || storeProducts;
 
@@ -261,7 +261,13 @@ export function Catalog({
       )}
 
       {/* Empty State */}
-      {filteredProducts.length === 0 ? (
+      {isLoading && !overrideProducts ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-2xl p-4 border border-[#E8DCC2] h-[420px] animate-pulse" />
+          ))}
+        </div>
+      ) : filteredProducts.length === 0 ? (
         <div className="py-16 text-center space-y-3 bg-white rounded-2xl border border-[#E8DCC2] p-8">
           <Sparkles className="w-8 h-8 text-[#C59B3F] mx-auto opacity-50" />
           <h3 className="font-luxury text-base font-bold text-[#171513]">Aucun parfum trouvé</h3>
