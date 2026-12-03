@@ -5,6 +5,9 @@ import { generatePageMetadata } from '@/lib/seo';
 import { ProductDetailClient } from '@/components/sections/ProductDetailClient';
 import type { PerfumeProduct } from '@/types';
 
+export const dynamicParams = true;
+export const revalidate = 300;
+
 async function loadAllProducts(): Promise<PerfumeProduct[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
