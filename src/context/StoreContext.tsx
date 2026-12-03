@@ -35,19 +35,44 @@ interface StoreContextType {
 
 const StoreContext = createContext<StoreContextType | null>(null);
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [products, setProducts] = useState<PerfumeProduct[]>(siteConfig.products);
-  const [banners, setBanners] = useState<EditorialBanner[]>(siteConfig.editorialBanners || []);
-  const [shippingZones, setShippingZones] = useState<ShippingZone[]>(siteConfig.shippingZones);
-  const [faqs, setFaqs] = useState<FAQItem[]>(siteConfig.faqs || []);
-  const [contact, setContact] = useState<SiteConfig['contact']>(siteConfig.contact);
-  const [social, setSocial] = useState<SiteConfig['social']>(siteConfig.social);
+export interface InitialStoreData {
+  products?: PerfumeProduct[];
+  banners?: EditorialBanner[];
+  shippingZones?: ShippingZone[];
+  faqs?: FAQItem[];
+  contact?: SiteConfig['contact'];
+  social?: SiteConfig['social'];
+  freeForAllDelivery?: boolean;
+  promoConfig?: PromoConfig;
+}
+
+export function StoreProvider({
+  children,
+  initialData,
+}: {
+  children: React.ReactNode;
+  initialData?: InitialStoreData;
+}) {
+  const [products, setProducts] = useState<PerfumeProduct[]>(
+    initialData?.products && initialData.products.length > 0 ? initialData.products : siteConfig.products,
+  );
+  const [banners, setBanners] = useState<EditorialBanner[]>(
+    initialData?.banners && initialData.banners.length > 0 ? initialData.banners : (siteConfig.editorialBanners || []),
+  );
+  const [shippingZones, setShippingZones] = useState<ShippingZone[]>(
+    initialData?.shippingZones && initialData.shippingZones.length > 0 ? initialData.shippingZones : siteConfig.shippingZones,
+  );
+  const [faqs, setFaqs] = useState<FAQItem[]>(
+    initialData?.faqs && initialData.faqs.length > 0 ? initialData.faqs : (siteConfig.faqs || []),
+  );
+  const [contact, setContact] = useState<SiteConfig['contact']>(initialData?.contact || siteConfig.contact);
+  const [social, setSocial] = useState<SiteConfig['social']>(initialData?.social || siteConfig.social);
   const [orders, setOrders] = useState<Order[]>([]);
   const [freeForAllDelivery, setFreeForAllDelivery] = useState(
-    siteConfig.delivery?.freeForAll ?? true
+    initialData?.freeForAllDelivery ?? (siteConfig.delivery?.freeForAll ?? true),
   );
-  const [promoConfig, setPromoConfig] = useState<PromoConfig>(DEFAULT_PROMO_CONFIG);
-  const [isLoading, setIsLoading] = useState(true);
+  const [promoConfig, setPromoConfig] = useState<PromoConfig>(initialData?.promoConfig || DEFAULT_PROMO_CONFIG);
+  const [isLoading, setIsLoading] = useState(!initialData?.products?.length);
 
   // Helper to normalize DB product to PerfumeProduct
   const mapDbProduct = (row: any): PerfumeProduct => {

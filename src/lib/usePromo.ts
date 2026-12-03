@@ -16,19 +16,16 @@ export function usePromo() {
     [promoConfig],
   );
 
-  const [active, setActive] = useState(false);
-  const [countdown, setCountdown] = useState<string | null>(null);
+  const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
-    const sync = () => {
-      const now = new Date();
-      setActive(isPromoActive(now, config));
-      setCountdown(getPromoCountdownLabel(now, config));
-    };
-    sync();
-    const id = setInterval(sync, 60_000);
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(id);
   }, [config]);
+
+  const active = isPromoActive(now, config);
+  const countdown = getPromoCountdownLabel(now, config);
 
   const percentLabel = `-${config.discountPercent}%`;
   const ribbonText =

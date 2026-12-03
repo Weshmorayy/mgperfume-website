@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { SchemaOrg } from '@/components/seo/SchemaOrg';
 import { generatePageMetadata } from '@/lib/seo';
-import { StoreProvider } from '@/context/StoreContext';
+import { StoreProvider, type InitialStoreData } from '@/context/StoreContext';
+import { siteConfig } from '@/config/site';
+import { resolvePromoConfig } from '@/lib/promo';
 import {
   BEFORE_SEND_HANDLER,
   BEFORE_SEND_SOURCE,
@@ -27,11 +29,86 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+async function loadInitialStoreData(): Promise<InitialStoreData | undefined> {
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://xnmolqmcfnjvcblizahu.supabase.co').replace(/\/+$/, '');
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_NdnRFEges05VDIR1CPZwnw_-vmVDgS9';
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+
+  try {
+    const [prodRes, bannerRes, shipRes, faqRes, settingsRes] = await Promise.all([
+      fetch(`${url}/rest/v1/products?select=*&or=(is_hero.eq.true,is_popular.eq.true)&is_archived=eq.false&order=created_at.desc`, { headers, next: { revalidate: 60 } }),
+      fetch(`${url}/rest/v1/editorial_banners?select=*&order=sort_order.asc`, { headers, next: { revalidate: 60 } }),
+      fetch(`${url}/rest/v1/shipping_zones?select=*&order=price.asc`, { headers, next: { revalidate: 60 } }),
+      fetch(`${url}/rest/v1/faqs?select=*&order=sort_order.asc`, { headers, next: { revalidate: 60 } }),
+      fetch(`${url}/rest/v1/site_settings?select=*&id=eq.main&limit=1`, { headers, next: { revalidate: 60 } }),
+    ]);
+
+    const [dbProds, dbBanners, dbShip, dbFaqs, dbSettingsRows] = await Promise.all([
+      prodRes.ok ? prodRes.json() : null,
+      bannerRes.ok ? bannerRes.json() : null,
+      shipRes.ok ? shipRes.json() : null,
+      faqRes.ok ? faqRes.json() : null,
+      settingsRes.ok ? settingsRes.json() : null,
+    ]);
+
+    const dbSettings = Array.isArray(dbSettingsRows) ? dbSettingsRows[0] : null;
+
+    return {
+      products: Array.isArray(dbProds) && dbProds.length > 0
+        ? dbProds.map((row: any) => ({
+            id: row.id,
+            name: row.name,
+            brand: row.brand || 'MG Perfume',
+            tagline: row.tagline || '',
+            price: Number(row.price),
+            originalPrice: row.original_price ? Number(row.original_price) : undefined,
+            volume: row.volume || '100 ml',
+            image: row.image || '/images/brand/logo.png',
+            family: row.family || 'oriental',
+            categoryLabel: row.category_label || 'Eau de Parfum',
+            badge: row.badge || '',
+            topNotes: row.top_notes || [],
+            heartNotes: row.heart_notes || [],
+            baseNotes: row.base_notes || [],
+            description: row.description || '',
+            isPopular: Boolean(row.is_popular),
+            isHero: Boolean(row.is_hero),
+            freeDelivery: Boolean(row.free_delivery),
+            inStock: row.in_stock !== false,
+            isArchived: Boolean(row.is_archived),
+          }))
+        : undefined,
+      banners: Array.isArray(dbBanners) && dbBanners.length > 0
+        ? dbBanners.map((b: any) => ({
+            id: b.id,
+            tag: b.tag,
+            title: b.title,
+            image: b.image,
+            alt: b.alt || 'Bannière MG Perfume',
+            linkText: b.link_text || 'Découvrir',
+            href: b.href || '/boutique',
+            bgColor: b.bg_color || '#171513',
+            objectPosition: b.object_position || 'center',
+          }))
+        : undefined,
+      shippingZones: Array.isArray(dbShip) && dbShip.length > 0 ? dbShip : undefined,
+      faqs: Array.isArray(dbFaqs) && dbFaqs.length > 0 ? dbFaqs.map((f: any) => ({ q: f.q, a: f.a })) : undefined,
+      contact: dbSettings?.contact || siteConfig.contact,
+      social: dbSettings?.social || siteConfig.social,
+      freeForAllDelivery: typeof dbSettings?.delivery?.freeForAll === 'boolean' ? dbSettings.delivery.freeForAll : undefined,
+      promoConfig: dbSettings?.promo ? resolvePromoConfig(dbSettings.promo) : undefined,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const initialData = await loadInitialStoreData();
   return (
     <html lang="fr" className="dark scroll-smooth">
       <head>
@@ -73,7 +150,7 @@ export default function RootLayout({
         )}
       </head>
       <body className="min-h-screen bg-[#0A0908] text-[#FBF8F3] antialiased">
-        <StoreProvider>
+        <StoreProvider initialData={initialData}>
           {children}
         </StoreProvider>
       </body>

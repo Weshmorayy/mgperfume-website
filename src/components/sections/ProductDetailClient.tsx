@@ -308,6 +308,11 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
                   >
                     <div className="w-full">
                       <div className="relative w-full h-40 bg-white rounded-xl overflow-hidden mb-3">
+                        {promoActive && rel.price > 0 && (
+                          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#171513] text-[#F3E5AB]">
+                            {percentLabel}
+                          </span>
+                        )}
                         <Image
                           src={rel.image}
                           alt={rel.name}

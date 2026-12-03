@@ -56,7 +56,7 @@ async function loadProductById(id: string): Promise<PerfumeProduct | undefined> 
 async function loadRelatedProducts(family: string, excludeId: string): Promise<PerfumeProduct[]> {
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/products?select=id,name,brand,price,original_price,image,family&is_archived=eq.false&family=eq.${encodeURIComponent(family)}&id=neq.${encodeURIComponent(excludeId)}&limit=4`,
+      `${SUPABASE_URL}/rest/v1/products?select=id,name,brand,tagline,price,original_price,volume,image,family,category_label,badge,top_notes,heart_notes,base_notes,description,free_delivery,in_stock&is_archived=eq.false&family=eq.${encodeURIComponent(family)}&id=neq.${encodeURIComponent(excludeId)}&limit=4`,
       {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
         next: { revalidate: 300 },
