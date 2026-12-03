@@ -149,6 +149,10 @@ export function CartDrawer({
   // COMMANDE SUR WHATSAPP (Paiement à la livraison)
   const handleWhatsAppCheckout = async () => {
     if (!validateForm()) return;
+    try {
+      (window as unknown as { umami?: { track: (e: string, d?: Record<string, unknown>) => void } })
+        .umami?.track('order_whatsapp', { total: grandTotal, itemsCount: items.length });
+    } catch {}
 
     const order = buildOrderObject('whatsapp');
 

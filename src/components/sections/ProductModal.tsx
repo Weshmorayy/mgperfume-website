@@ -112,6 +112,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
             <button
               type="button"
               onClick={handleShare}
+              data-umami-event="share_product"
               className="px-3 py-1.5 rounded-full bg-[#FAF8F5] text-[#171513] hover:border-[#C59B3F] border border-[#E8DCC2] transition-colors flex items-center gap-1.5 text-[11px] font-semibold"
               aria-label="Partager ce parfum"
             >
@@ -253,6 +254,10 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                 <button
                   onClick={() => {
                     onAddToCart({ ...product, price: effectivePrice, originalPrice });
+                    try {
+                      (window as unknown as { umami?: { track: (e: string, d?: Record<string, unknown>) => void } })
+                        .umami?.track('add_to_cart', { id: product.id, name: product.name, brand: product.brand, price: effectivePrice });
+                    } catch {}
                     onClose();
                   }}
                   className="w-full py-3 rounded-full bg-[#171513] hover:bg-[#C59B3F] text-white font-bold text-xs tracking-wider uppercase transition-colors flex items-center justify-center gap-2 shadow-sm"

@@ -4,6 +4,7 @@ import { siteConfig } from '@/config/site';
 interface PageSeoProps {
   title?: string;
   description?: string;
+  path?: string;
   image?: string;
   noIndex?: boolean;
 }
@@ -11,21 +12,28 @@ interface PageSeoProps {
 export function generatePageMetadata({
   title,
   description,
+  path = '/',
   image,
   noIndex = false,
 }: PageSeoProps = {}): Metadata {
   const pageTitle = title ? `${title} | ${siteConfig.brandName}` : siteConfig.name;
   const pageDescription = description || siteConfig.description;
   const pageImage = image ? `${siteConfig.url}${image}` : `${siteConfig.url}/images/brand/logo.png`;
+  const canonicalUrl = `${siteConfig.url.replace(/\/+$/, '')}${path}`;
 
   return {
     title: pageTitle,
     description: pageDescription,
+    metadataBase: new URL(siteConfig.url),
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: pageTitle,
       description: pageDescription,
-      url: siteConfig.url,
+      url: canonicalUrl,
       siteName: siteConfig.brandName,
+      locale: 'fr_SN',
       images: [
         {
           url: pageImage,
@@ -35,6 +43,12 @@ export function generatePageMetadata({
         },
       ],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: pageTitle,
+      description: pageDescription,
+      images: [pageImage],
     },
     robots: {
       index: !noIndex,

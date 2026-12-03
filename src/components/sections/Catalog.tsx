@@ -147,6 +147,10 @@ export function Catalog({
         }
       : product;
     onAddToCart(pricedProduct);
+    try {
+      (window as unknown as { umami?: { track: (e: string, d?: Record<string, unknown>) => void } })
+        .umami?.track('add_to_cart', { id: product.id, name: product.name, brand: product.brand, price: pricedProduct.price });
+    } catch {}
     setAddedId(product.id);
     setTimeout(() => setAddedId(null), 1500);
   };

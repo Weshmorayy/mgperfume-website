@@ -63,6 +63,7 @@ export function Hero({ onExploreClick, onSelectProduct }: HeroProps) {
               href={`https://wa.me/${activeWhatsapp}?text=${encodeURIComponent("Bonjour MG Perfume, je souhaite un conseil personnalisé pour choisir mon parfum.")}`}
               target="_blank"
               rel="noopener noreferrer"
+              data-umami-event="click_conseil_whatsapp"
               className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white border border-[#E8DCC2] hover:border-[#C59B3F] text-[#171513] font-semibold text-xs tracking-wider uppercase transition-all text-center shadow-xs"
             >
               Conseil WhatsApp
