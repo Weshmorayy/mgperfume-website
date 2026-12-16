@@ -99,7 +99,7 @@ export default function HomePage() {
       <main className="flex-grow">
         <Hero onSelectProduct={handleSelectProduct} />
 
-        {/* Offre de décembre (-15% du 2 au 15 décembre, auto-expirante) */}
+        {/* Offre de décembre (-15% du 2 au 31 décembre, auto-expirante) */}
         <PromoBanner variant="photo" />
 
         {/* Editorial Visual Banners (Shooting Studio & Olfea style inspiration) */}

@@ -39,7 +39,7 @@ export function PromoBanner({ variant = 'photo', href = '/boutique' }: PromoBann
         <div className="relative hidden md:block w-full aspect-[16/5] bg-[#171513]">
           <Image
             src={desktopSrc}
-            alt="Offre de décembre MG Perfume : -15 % sur toutes nos fragrances du 2 au 15 décembre"
+            alt="Offre de décembre MG Perfume : -15 % sur toutes nos fragrances du 2 au 31 décembre"
             fill
             sizes="(max-width: 1280px) 95vw, 1240px"
             className="object-cover transition-transform duration-700 group-hover:scale-[1.01]"
@@ -51,7 +51,7 @@ export function PromoBanner({ variant = 'photo', href = '/boutique' }: PromoBann
         <div className="relative md:hidden w-full aspect-[4/5] bg-[#171513]">
           <Image
             src={mobileSrc}
-            alt="Offre de décembre MG Perfume : -15 % sur toutes nos fragrances du 2 au 15 décembre"
+            alt="Offre de décembre MG Perfume : -15 % sur toutes nos fragrances du 2 au 31 décembre"
             fill
             sizes="100vw"
             className="object-cover"

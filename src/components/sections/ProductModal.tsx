@@ -179,7 +179,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
                 </div>
                 {savings > 0 && (
                   <p className="text-[11px] font-semibold text-[#967120]">
-                    Économisez {savings.toLocaleString('fr-FR')} FCFA jusqu&apos;au 15 décembre
+                    Économisez {savings.toLocaleString('fr-FR')} FCFA jusqu&apos;au 31 décembre
                   </p>
                 )}
               </div>

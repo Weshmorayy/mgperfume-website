@@ -100,7 +100,7 @@ export default function BoutiquePage() {
           </p>
         </div>
 
-        {/* Offre de décembre (-15% du 2 au 15 décembre, auto-expirante) */}
+        {/* Offre de décembre (-15% du 2 au 31 décembre, auto-expirante) */}
         <PromoBanner variant="editorial" href="#catalogue" />
 
         <Catalog

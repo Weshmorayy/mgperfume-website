@@ -382,7 +382,7 @@ export function PromosStudio({ cardBgClass, onSuccess }: PromosStudioProps) {
               type="text"
               value={promoDraft.ribbonText ?? ''}
               onChange={e => setPromoDraft(prev => ({ ...prev, ribbonText: e.target.value }))}
-              placeholder="Offre de Décembre : -15% sur toutes nos fragrances jusqu’au 15 décembre • Livraison Express Dakar (2h-4h)"
+              placeholder="Offre de Décembre : -15% sur toutes nos fragrances jusqu’au 31 décembre • Livraison Express Dakar (2h-4h)"
               className="w-full text-sm p-3 rounded-xl bg-white border border-[#E8DCC2] text-[#171513] focus:outline-none focus:border-[#C59B3F]"
             />
           </div>

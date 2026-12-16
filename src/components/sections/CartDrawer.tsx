@@ -308,7 +308,7 @@ export function CartDrawer({
               {promoActive && (
                 <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FBF4E2] border border-[#E8DCC2] text-[11px] font-semibold text-[#967120]">
                   <Sparkles className="w-3.5 h-3.5 text-[#C59B3F] flex-shrink-0" />
-                  <span>Offre de Décembre : -15% appliqué jusqu&apos;au 15 décembre</span>
+                  <span>Offre de Décembre : -15% appliqué jusqu&apos;au 31 décembre</span>
                 </div>
               )}
               
