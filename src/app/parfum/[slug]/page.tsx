@@ -98,12 +98,21 @@ export async function generateMetadata({
   const product = await loadProductById(decodeURIComponent(slug));
   if (!product) return { title: 'Parfum introuvable' };
 
+  const notesPreview = [...product.topNotes, ...product.heartNotes].filter(Boolean).slice(0, 4).join(', ');
+  const richDescription =
+    product.description?.trim() ||
+    [
+      `${product.name} de ${product.brand} (${product.volume}) à ${product.price.toLocaleString('fr-FR')} FCFA.`,
+      product.tagline?.trim(),
+      notesPreview ? `Notes : ${notesPreview}.` : '',
+      'Parfum authentique disponible à Dakar, Sénégal avec livraison express 2h à 4h.',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
   return generatePageMetadata({
-    title: `${product.name} (${product.brand})`,
-    description:
-      product.description ||
-      product.tagline ||
-      `${product.name} par ${product.brand} (${product.volume}) · ${product.price.toLocaleString('fr-FR')} FCFA. Livraison express à Dakar.`,
+    title: `${product.name} (${product.brand}) · Prix Dakar`,
+    description: richDescription.slice(0, 160),
     path: `/parfum/${encodeURIComponent(product.id)}`,
     image: product.image,
   });

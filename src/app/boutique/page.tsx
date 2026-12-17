@@ -103,6 +103,19 @@ export default function BoutiquePage() {
         {/* Offre de décembre (-15% du 2 au 31 décembre, auto-expirante) */}
         <PromoBanner variant="editorial" href="#catalogue" />
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'CollectionPage',
+              name: 'Boutique MG Perfume Dakar',
+              url: 'https://mg-perfume.com/boutique',
+              description: 'Parfums orientaux et créations originales à Dakar, Sénégal.',
+            }).replace(/</g, '\\u003c'),
+          }}
+        />
+
         <Catalog
           onAddToCart={handleAddToCart}
           onSelectProduct={handleSelectProduct}
